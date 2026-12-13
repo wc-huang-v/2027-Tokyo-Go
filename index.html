@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <title>東京 8 天自由行（2027/1/27–2/3）互動式行程表</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // 配置高對比深海軍藍、冷藍與中性灰調色盤（完全避免粉紅色系）
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#1B365D',
+            'navy-dark': '#112440',
+            cobalt: '#2563EB',
+            'cobalt-light': '#EFF6FF',
+            charcoal: '#111827',
+            slatebody: '#374151',
+            muted: '#6B7280',
+            surface: '#F4F6F9',
+            borderline: '#E2E8F0'
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 基礎高對比與字級控制 */
+    :root {
+      --base-scale: 1;
+    }
+    html.font-large {
+      --base-scale: 1.16;
+    }
+    body {
+      font-family: "Noto Sans TC", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F6F9;
+      color: #111827;
+      font-size: calc(16px * var(--base-scale));
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    html.font-large .scale-sm { font-size: 0.95rem; }
+    html.font-large .scale-base { font-size: 1.15rem; }
+    html.font-large .scale-lg { font-size: 1.35rem; }
+
+    /* 隱藏橫向捲軸但保留滑動能力 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 底部抽屜與彈窗平滑動畫 */
+    .sheet-backdrop {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+    .sheet-panel {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.9; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* 勾選完成狀態視覺 */
+    .completed-card {
+      border-color: #93C5FD !important;
+      background-color: #F8FAFC !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-surface text-charcoal">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-navy text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">東京 8 天自由行</h1>
+          <span class="text-xs bg-white/15 text-sky-100 px-2 py-0.5 rounded-full shrink-0">2027/1/27–2/3</span>
+        </div>
+        <p id="syncStatusText" class="text-[11px] sm:text-xs text-slate-200 mt-0.5 truncate">
+          使用內建預設資料・可設定 Google 試算表 CSV 自動同步
+        </p>
+      </div>
+
+      <!-- 右側工具按鈕區 -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="fontSizeBtn"
+          type="button"
+          title="切換字體大小"
+          class="px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 text-xs sm:text-sm font-semibold border border-white/20 transition flex items-center gap-1 min-h-[40px]"
+        >
+          <span>A+</span>
+          <span id="fontSizeLabel" class="hidden sm:inline">標準</span>
+        </button>
+
+        <button
+          id="syncNowBtn"
+          type="button"
+          title="立即同步試算表"
+          class="px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/25 text-xs sm:text-sm font-semibold border border-white/20 transition flex items-center gap-1 min-h-[40px]"
+        >
+          <span id="syncIcon">↻</span>
+          <span class="hidden sm:inline">同步</span>
+        </button>
+
+        <button
+          id="openSettingsBtn"
+          type="button"
+          title="同步設定"
+          class="px-2.5 py-2 rounded-lg bg-cobalt hover:bg-blue-500 active:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1 min-h-[40px]"
+        >
+          <span>⚙️</span>
+          <span class="hidden sm:inline">設定</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Day 1 ~ Day 8 切換列 -->
+    <nav id="dayTabsContainer" aria-label="行程天數切換" class="bg-navy-dark border-t border-white/10">
+      <div id="dayTabs" class="max-w-3xl mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <!-- 由 JS 動態產生 -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-4 space-y-4 pb-24">
+
+    <!-- 快捷分頁切換（每日行程 / 交通與住宿快查） -->
+    <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-xl border border-borderline shadow-sm">
+      <button
+        id="tabItineraryBtn"
+        type="button"
+        class="py-2.5 px-3 rounded-lg text-sm font-bold bg-navy text-white shadow-sm transition flex items-center justify-center gap-1.5"
+      >
+        <span>🗓️</span>
+        <span>每日行程</span>
+      </button>
+      <button
+        id="tabLogisticsBtn"
+        type="button"
+        class="py-2.5 px-3 rounded-lg text-sm font-semibold text-slatebody hover:bg-slate-100 transition flex items-center justify-center gap-1.5"
+      >
+        <span>🏨</span>
+        <span>交通與住宿快查</span>
+      </button>
+    </div>
+
+    <!-- 分頁一：每日行程視圖 -->
+    <section id="itineraryView" class="space-y-4">
+      <!-- 今日重點置頂摘要條 -->
+      <div id="daySummaryCard" class="bg-white rounded-2xl border-l-4 border-l-cobalt border border-borderline p-4 shadow-sm">
+        <!-- 由 JS 動態填入 -->
+      </div>
+
+      <!-- 當日完成進度提示 -->
+      <div class="flex items-center justify-between px-1 text-xs sm:text-sm text-muted">
+        <span id="dayProgressText">今日進度：0 / 3 時段完成</span>
+        <span class="text-slate-500">💡 點擊任一時段卡片查看補充與備案</span>
+      </div>
+
+      <!-- 三張主行程卡片（上午 / 下午 / 晚上） -->
+      <div id="slotCardsContainer" class="space-y-3.5">
+        <!-- 由 JS 動態填入 -->
+      </div>
+    </section>
+
+    <!-- 分頁二：交通與住宿快查視圖 -->
+    <section id="logisticsView" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-borderline p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base sm:text-lg font-bold text-navy flex items-center gap-2">
+            <span>🏨</span>
+            <span>住宿據點與行李安排</span>
+          </h2>
+          <span class="text-xs bg-cobalt-light text-cobalt font-semibold px-2.5 py-1 rounded-full">8 天 7 夜</span>
+        </div>
+        <div id="staysContainer" class="space-y-3">
+          <!-- 由 JS 動態填入 -->
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-borderline p-4 shadow-sm">
+        <h2 class="text-base sm:text-lg font-bold text-navy mb-3 flex items-center gap-2">
+          <span>🚆</span>
+          <span>關鍵交通路線與轉乘重點</span>
+        </h2>
+        <div id="transitsContainer" class="space-y-2.5">
+          <!-- 由 JS 動態填入 -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部精簡狀態列 -->
+  <footer class="fixed bottom-0 inset-x-0 z-20 bg-white/95 backdrop-blur border-t border-borderline py-2.5 px-4">
+    <div class="max-w-3xl mx-auto flex items-center justify-between text-xs text-muted gap-2">
+      <div id="footerDayInfo" class="truncate font-medium text-slatebody">
+        Day 1・1/27（週三）
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <button id="quickLogisticsBtn" type="button" class="text-cobalt font-semibold hover:underline">
+          住宿／交通卡
+        </button>
+        <button id="footerSettingsBtn" type="button" class="text-slatebody font-semibold hover:underline">
+          CSV 設定
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 時段補充與備案 Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 sheet-backdrop p-0 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-borderline overflow-hidden sheet-panel max-h-[88vh] flex flex-col">
+      <!-- Modal 頂部 -->
+      <div class="bg-navy text-white px-5 py-4 flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 text-xs text-sky-200 font-medium">
+            <span id="modalDayBadge">Day 1・1/27（週三）</span>
+            <span>•</span>
+            <span id="modalSlotBadge">上午行程</span>
+          </div>
+          <h3 id="modalMainTitle" class="text-lg sm:text-xl font-bold mt-1 leading-snug">主行程標題</h3>
+        </div>
+        <button id="closeDetailModalBtn" type="button" aria-label="關閉視窗" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg font-bold shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal 內容區 -->
+      <div id="modalBodyContent" class="p-5 overflow-y-auto space-y-3.5 flex-1">
+        <!-- 由 JS 動態填入分類標籤與補充內容 -->
+      </div>
+
+      <!-- Modal 底部快捷動作 -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-borderline flex flex-wrap items-center justify-between gap-2">
+        <a
+          id="modalMapsLink"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-cobalt hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition"
+        >
+          <span>📍</span>
+          <span>用 Google Maps 搜尋</span>
+        </a>
+
+        <button
+          id="modalToggleCompleteBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-charcoal text-sm font-semibold transition"
+        >
+          標記為已完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 同步設定 Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 sheet-backdrop p-4" role="dialog" aria-modal="true">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-borderline overflow-hidden sheet-panel max-h-[90vh] flex flex-col">
+      <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">⚙️ Google 試算表 CSV 自動同步設定</h3>
+          <p class="text-xs text-slate-200 mt-0.5">貼上試算表「發布到網路」的 CSV 連結即可自動更新</p>
+        </div>
+        <button id="closeSettingsModalBtn" type="button" aria-label="關閉設定" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-lg font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 flex-1 text-sm">
+        <div>
+          <label for="itineraryCsvInput" class="block font-bold text-charcoal mb-1">
+            「行程」工作表 CSV 網址 <span class="text-cobalt font-normal">(主要來源)</span>
+          </label>
+          <input
+            id="itineraryCsvInput"
+            type="url"
+            placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-cobalt focus:ring-2 focus:ring-blue-200 outline-none text-xs sm:text-sm"
+          />
+          <p class="text-[11px] text-muted mt-1">
+            在《東京行》試算表點選「檔案 → 分享 → 發布到網路 → 選擇行程分頁 → 逗號分隔值 (.csv)」。
+          </p>
+        </div>
+
+        <div>
+          <label for="logisticsCsvInput" class="block font-bold text-charcoal mb-1">
+            「交通、住宿資訊卡」CSV 網址 <span class="text-muted font-normal">(選填)</span>
+          </label>
+          <input
+            id="logisticsCsvInput"
+            type="url"
+            placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-cobalt focus:ring-2 focus:ring-blue-200 outline-none text-xs sm:text-sm"
+          />
+        </div>
+
+        <div class="bg-slate-50 border border-borderline rounded-xl p-3.5 text-xs text-slatebody space-y-1.5">
+          <div class="font-bold text-navy">📌 同步與快取說明</div>
+          <p>• 儲存後會立即嘗試抓取最新 CSV 並存入本機快取（<code class="bg-slate-200 px-1 rounded">localStorage</code>）。</p>
+          <p>• 若無網路或尚未設定網址，會自動顯示最新快取或完整預設行程。</p>
+          <p>• 支援「每天兩列一組：奇數列主行程、偶數列補充備案」的試算表結構。</p>
+        </div>
+
+        <div id="settingsFeedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-borderline flex flex-wrap items-center justify-between gap-2">
+        <button
+          id="resetDefaultBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slatebody text-xs sm:text-sm font-semibold"
+        >
+          還原預設資料
+        </button>
+        <div class="flex items-center gap-2">
+          <button
+            id="saveSyncBtn"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-cobalt hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm"
+          >
+            儲存並同步
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 系統訊息提示條（取代 alert） -->
+  <div id="toastBanner" class="fixed top-20 inset-x-0 z-50 pointer-events-none flex justify-center px-4 hidden">
+    <div id="toastText" class="bg-charcoal text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg border border-white/15">
+      提示訊息
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 預設行程資料（2027/1/27～2/3 東京 8 天自由行）
+     * =========================================================================
+     */
+    const DEFAULT_DAYS = [
+      {
+        day: 'Day 1',
+        date: '1/27（週三）',
+        morning: '10:55 抵達成田機場（入境・領行李）',
+        morningNote: '',
+        afternoon: '12:30 搭車進市區／15:00 抵達民宿放行李',
+        afternoonNote: '',
+        evening: '新宿／涉谷逛街・晚餐',
+        eveningNote: '【注意】晚上順便採買禦寒保暖衣物與補給品。',
+        transit: '成田機場 ➔ N\'EX 成田特快（或 Skyliner 轉山手線）➔ 新宿／涉谷',
+        stay: '第一處 Airbnb（東京西側）📦 大行李箱放置民宿。'
+      },
+      {
+        day: 'Day 2',
+        date: '1/28（週四）',
+        morning: '09:30 東京都美術館《奧賽美術館展》',
+        morningNote: '【景點】免指定時段預約，建議一開館入場；逛特設商店買聯名周邊',
+        afternoon: '秋葉原電器與動漫採買',
+        afternoonNote: '【景點】Radio 會館、Animate 等動漫模型店【飲食】可順道在秋葉原吃午餐',
+        evening: '新宿民宿晚餐、自由逛街',
+        eveningNote: '【注意】可視體力於新宿周邊藥妝補貨。',
+        transit: '新宿 ➔ 上野（JR／地鐵約 25 分）➔ JR 山手線至秋葉原（約 4 分）➔ JR 中央・總武線返新宿',
+        stay: '第一處 Airbnb（東京西側）📦 大行李箱放置民宿。'
+      },
+      {
+        day: 'Day 3',
+        date: '1/29（週五）',
+        morning: '10:30 南町田 Granberry Park ➔ 史努比博物館看展',
+        morningNote: '【景點】史努比博物館參觀展覽',
+        afternoon: '13:00 史努比 DIY 手作體驗（已預訂）➔ 逛 Outlet 園區',
+        afternoonNote: '【飲食】午餐推薦 PEANUTS Cafe 或園區餐廳【注意】13:00 準時進行已預訂的 DIY 手作體驗，結束後再逛 Outlet。',
+        evening: '返回市區晚餐、自由活動',
+        eveningNote: '',
+        transit: '涉谷 ➔ 東急田園都市線（急行，約 35 分）➔ 南町田 Grandberry Park 站',
+        stay: '第一處 Airbnb（東京西側）📦 大行李箱放置民宿。'
+      },
+      {
+        day: 'Day 4',
+        date: '1/30（週六）',
+        morning: '08:30 明治神宮 ➔ 10:15 豪德寺',
+        morningNote: '【景點】明治神宮看大鳥居與酒桶牆（16:10 關門）【注意】豪德寺授與所 08:00–15:00',
+        afternoon: '中目黑散步',
+        afternoonNote: '【飲食】目黑川沿線咖啡廳與選物店（週六下午較易客滿，建議提早候位）',
+        evening: '新宿民宿晚餐、整理過夜包',
+        eveningNote: '【注意】整理隔日河口湖 2 天 1 夜過夜包，並將大行李箱打包準備寄放。',
+        transit: '新宿（副都心線／山手線）➔ 明治神宮前／原宿 ➔ 千代田線直通小田急線至豪德寺站（或世田谷線至宮之坂站）➔ 轉乘前往中目黑 ➔ 副都心線直達返新宿',
+        stay: '第一處 Airbnb（東京西側）📦 晚間打包大行李箱。'
+      },
+      {
+        day: 'Day 5',
+        date: '1/31（週日）',
+        morning: '08:00 退房・寄放大行李／09:00 前往河口湖',
+        morningNote: '【注意】僅帶輕裝過夜包前往，大行李寄放新宿或東京／上野站',
+        afternoon: '河口湖遊覽（大石公園・天上山公園纜車）',
+        afternoonNote: '【景點】搭河口湖周遊巴士（紅線），可視時間替換「新倉山淺間公園」。',
+        evening: '17:00 入住溫泉飯店／20:00 河口湖冬花火（必去）',
+        eveningNote: '',
+        transit: '新宿（Busta 新宿 4F）➔ 高速巴士（約 1 小時 45 分）➔ 河口湖站',
+        stay: '河口湖溫泉飯店 🧳 輕裝過夜包（大行李寄放新宿或東京／上野站）。'
+      },
+      {
+        day: 'Day 6',
+        date: '2/1（週一）',
+        morning: '08:30 河口湖出發經御殿場／11:00 大湧谷（必去）',
+        morningNote: '【飲食】大湧谷必吃名產「黑玉子」',
+        afternoon: '13:30 登山纜車＋電車下山／15:30 返回東京',
+        afternoonNote: '【注意】下山經小田原轉乘新幹線返回東京',
+        evening: '17:00 領大行李・入住第二處民宿',
+        eveningNote: '【注意】先領回寄放的大行李再赴上野／日暮里／淺草民宿。',
+        transit: '富士急巴士 ➔ 小田急箱根高速巴士 ➔ 箱根空中纜車／登山電車 ➔ JR 新幹線回東京',
+        stay: '第二處 Airbnb（上野／日暮里／淺草）📦 領回大行李箱入住。'
+      },
+      {
+        day: 'Day 7',
+        date: '2/2（週二）',
+        morning: '10:00 龜有銅像散步',
+        morningNote: '【景點】北口祭典兩津、龜有公園長椅兩津 ➔ 南口歡迎像、香取神社；備案逛 Ario 龜有（3F 免費派出所實景）【飲食】備案可於 Ario 龜有 1F 美食街午餐',
+        afternoon: '淺草寺・雷門 ➔ 隅田公園',
+        afternoonNote: '【景點】先上淺草文化觀光中心 8F 免費展望台 ➔ 五重塔；若腳力足可往北步行 10 分順遊鷲神社（17:00 關門）【飲食】仲見世通小吃（17:00 打烊）',
+        evening: '18:30 東京晴空塔（敘敘苑晚餐）',
+        eveningNote: '【景點】17:00 後從隅田公園走跨河步道 Sumida River Walk（約 15–20 分）或搭東武線 1 站直達晴空塔。',
+        transit: '上野／淺草 ➔ 龜有（JR 常磐線各站停車／千代田線）➔ 北千住轉東武晴空塔線至淺草（約 25 分）➔ 步行 Sumida River Walk（或東武線 1 站）至晴空塔',
+        stay: '第二處 Airbnb（上野／日暮里／淺草）📦 晚間打包所有戰利品。'
+      },
+      {
+        day: 'Day 8',
+        date: '2/3（週三）',
+        morning: '08:15 退房出發／09:45 抵達成田機場報到安檢',
+        morningNote: '【注意】全員攜帶大行李箱直達機場，預留免稅店採買與安檢時間。',
+        afternoon: '12:10 班機起飛返家',
+        afternoonNote: '',
+        evening: '—',
+        eveningNote: '',
+        transit: '上野／日暮里 ➔ 京成電鐵 Skyliner（約 41 分）或淺草 ➔ Access 特急（約 55 分）➔ 成田機場',
+        stay: '返程（全員與大行李箱直達機場）。'
+      }
+    ];
+
+    /**
+     * 預設交通與住宿快查資料
+     */
+    const DEFAULT_LOGISTICS = {
+      stays: [
+        {
+          period: 'Day 1 – Day 4（1/27–1/30）',
+          name: '第一處 Airbnb（東京西側）',
+          luggage: '📦 大行李箱放置民宿（Day 4 晚間打包準備寄放）',
+          note: '適合進出新宿、涉谷、上野、南町田、明治神宮與中目黑；Day 5 上午 08:00 退房。'
+        },
+        {
+          period: 'Day 5（1/31・1 晚）',
+          name: '河口湖溫泉飯店',
+          luggage: '🧳 輕裝過夜包（大行李寄放新宿或東京／上野站）',
+          note: '17:00 入住，20:00 觀賞河口湖冬花火；隔日 08:30 搭巴士經御殿場前往箱根大湧谷。'
+        },
+        {
+          period: 'Day 6 – Day 7（2/1–2/2）',
+          name: '第二處 Airbnb（上野／日暮里／淺草）',
+          luggage: '📦 17:00 領回大行李入住（Day 7 晚間打包戰利品）',
+          note: '方便前往龜有、淺草、晴空塔，且 Day 8 前往成田機場直達路線最順暢。'
+        }
+      ],
+      transits: [
+        {
+          day: 'Day 1 & Day 8 成田機場進出',
+          route: 'N\'EX 成田特快 / 京成 Skyliner / Access 特急',
+          tip: 'Day 8 08:15 退房出發，09:45 抵達成田機場辦理報到、安檢與免稅店採買（12:10 起飛）。'
+        },
+        {
+          day: 'Day 5 & Day 6 河口湖 ➔ 箱根 ➔ 東京',
+          route: 'Busta 新宿 4F 高速巴士 ➔ 河口湖 ➔ 御殿場／大湧谷 ➔ 小田原新幹線回東京',
+          tip: 'Day 5 僅帶輕裝過夜包；Day 6 下午下山經小田原轉乘新幹線返回東京後，先領大行李再入住。'
+        },
+        {
+          day: 'Day 7 龜有 ➔ 淺草 ➔ 晴空塔',
+          route: 'JR 常磐線／千代田線 ➔ 北千住轉東武晴空塔線 ➔ 淺草 ➔ Sumida River Walk／東武線',
+          tip: '淺草仲見世通小吃與鷲神社約 17:00 打烊／關門，17:00 後可步行跨河步道或搭 1 站至晴空塔用 18:30 晚餐。'
+        }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * 應用程式狀態管理（含 localStorage 持久化）
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      DAYS: 'tokyo2027_days_v1',
+      LOGISTICS: 'tokyo2027_logistics_v1',
+      ITINERARY_CSV: 'tokyo2027_itinerary_csv_url_v1',
+      LOGISTICS_CSV: 'tokyo2027_logistics_csv_url_v1',
+      LAST_SYNC: 'tokyo2027_last_sync_v1',
+      COMPLETED: 'tokyo2027_completed_v1',
+      LARGE_FONT: 'tokyo2027_large_font_v1',
+      ACTIVE_DAY: 'tokyo2027_active_day_v1'
+    };
+
+    const state = {
+      days: loadJSON(STORAGE_KEYS.DAYS, DEFAULT_DAYS),
+      logistics: loadJSON(STORAGE_KEYS.LOGISTICS, DEFAULT_LOGISTICS),
+      itineraryCsvUrl: localStorage.getItem(STORAGE_KEYS.ITINERARY_CSV) || '',
+      logisticsCsvUrl: localStorage.getItem(STORAGE_KEYS.LOGISTICS_CSV) || '',
+      lastSync: localStorage.getItem(STORAGE_KEYS.LAST_SYNC) || '',
+      completed: loadJSON(STORAGE_KEYS.COMPLETED, {}),
+      largeFont: localStorage.getItem(STORAGE_KEYS.LARGE_FONT) === '1',
+      activeDayIndex: Number(localStorage.getItem(STORAGE_KEYS.ACTIVE_DAY) || 0),
+      activeTab: 'itinerary', // 'itinerary' | 'logistics'
+      currentModalContext: null // { dayIndex, slotKey }
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return structuredClone(fallback);
+        const parsed = JSON.parse(raw);
+        return parsed ?? structuredClone(fallback);
+      } catch (err) {
+        console.warn('讀取本機資料失敗，使用預設值：', err);
+        return structuredClone(fallback);
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        console.warn('儲存本機資料失敗：', err);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * CSV 解析與「兩列一組（奇數主行程、偶數補充備案）」轉換器
+     * =========================================================================
+     */
+    function parseCSV(csvText) {
+      const rows = [];
+      let currentRow = [];
+      let currentField = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < csvText.length; i++) {
+        const char = csvText[i];
+        const nextChar = csvText[i + 1];
+
+        if (inQuotes) {
+          if (char === '"' && nextChar === '"') {
+            currentField += '"';
+            i++;
+          } else if (char === '"') {
+            inQuotes = false;
+          } else {
+            currentField += char;
+          }
+        } else {
+          if (char === '"') {
+            inQuotes = true;
+          } else if (char === ',') {
+            currentRow.push(currentField.trim());
+            currentField = '';
+          } else if (char === '\r' && nextChar === '\n') {
+            currentRow.push(currentField.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = '';
+            i++;
+          } else if (char === '\n' || char === '\r') {
+            currentRow.push(currentField.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = '';
+          } else {
+            currentField += char;
+          }
+        }
+      }
+
+      if (currentField.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentField.trim());
+        rows.push(currentRow);
+      }
+
+      return rows;
+    }
+
+    /**
+     * 將試算表「行程」CSV 轉換為 8 天結構
+     * 支援兩列一組（主行程列 + 補充說明列）或單列模式
+     */
+    function transformItineraryCsvToDays(rows) {
+      if (!Array.isArray(rows) || rows.length < 2) return null;
+
+      // 跳過標題列
+      const dataRows = rows.slice(1).filter(r => r.some(cell => cell && cell.trim() !== ''));
+      const parsedDays = [];
+      let i = 0;
+
+      while (i < dataRows.length) {
+        const mainRow = dataRows[i];
+        const dayLabel = (mainRow[0] || '').trim();
+        const dateLabel = (mainRow[1] || '').trim();
+
+        // 若沒有 Day 字樣且不是有效行程列，跳過
+        if (!dayLabel && !dateLabel) {
+          i++;
+          continue;
+        }
+
+        const nextRow = dataRows[i + 1];
+        const nextFirstCol = (nextRow?.[0] || '').trim();
+        const nextSecondCol = (nextRow?.[1] || '').trim();
+
+        // 判斷下一列是否為同一天的「補充／備案列」（常見：空白、合併列、或包含「補充」）
+        const isSupplementRow =
+          nextRow &&
+          (nextFirstCol === '' ||
+            nextFirstCol === dayLabel ||
+            nextSecondCol.includes('補充') ||
+            (!/^Day\s*\d+/i.test(nextFirstCol) && !/\d+\/\d+/.test(nextFirstCol)));
+
+        const dayObj = {
+          day: dayLabel || `Day ${parsedDays.length + 1}`,
+          date: dateLabel,
+          morning: (mainRow[2] || '').trim(),
+          morningNote: isSupplementRow ? (nextRow[2] || '').trim().replace(/^補充[:：]\s*/i, '') : '',
+          afternoon: (mainRow[3] || '').trim(),
+          afternoonNote: isSupplementRow ? (nextRow[3] || '').trim().replace(/^補充[:：]\s*/i, '') : '',
+          evening: (mainRow[4] || '').trim(),
+          eveningNote: isSupplementRow ? (nextRow[4] || '').trim().replace(/^補充[:：]\s*/i, '') : '',
+          transit: (mainRow[5] || '').trim(),
+          stay: (mainRow[6] || '').trim()
+        };
+
+        parsedDays.push(dayObj);
+        i += isSupplementRow ? 2 : 1;
+      }
+
+      return parsedDays.length > 0 ? parsedDays : null;
+    }
+
+    /**
+     * 轉換「交通、住宿資訊卡」CSV（若有提供）
+     */
+    function transformLogisticsCsv(rows, fallbackLogistics) {
+      if (!Array.isArray(rows) || rows.length < 2) return fallbackLogistics;
+      const stays = [];
+      const transits = [];
+
+      rows.slice(1).forEach(row => {
+        const joined = row.join(' ');
+        if (!joined.trim()) return;
+        if (joined.includes('交通') || joined.includes('巴士') || joined.includes('Skyliner') || joined.includes('路線')) {
+          transits.push({
+            day: row[0] || '交通重點',
+            route: row[1] || row[2] || joined,
+            tip: row[3] || row[4] || ''
+          });
+        } else if (row[0] || row[1]) {
+          stays.push({
+            period: row[0] || '',
+            name: row[1] || '',
+            luggage: row[2] || '',
+            note: row[3] || ''
+          });
+        }
+      });
+
+      return {
+        stays: stays.length > 0 ? stays : fallbackLogistics.stays,
+        transits: transits.length > 0 ? transits : fallbackLogistics.transits
+      };
+    }
+
+    /**
+     * 從 Google 試算表 CSV 同步資料
+     */
+    async function syncFromGoogleSheets(showToastMessage = true) {
+      const url = (state.itineraryCsvUrl || '').trim();
+      if (!url) {
+        updateSyncStatus('使用內建預設資料・尚未設定試算表 CSV');
+        if (showToastMessage) showToast('目前顯示內建完整 8 天行程（可在「設定」貼入 CSV 網址）');
+        return;
+      }
+
+      setSyncLoading(true);
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const cacheBustUrl = `${url}${sep}_t=${Date.now()}`;
+        const res = await fetch(cacheBustUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const csvText = await res.text();
+        const parsedRows = parseCSV(csvText);
+        const newDays = transformItineraryCsvToDays(parsedRows);
+
+        if (!newDays || newDays.length === 0) {
+          throw new Error('CSV 內容格式無法辨識');
+        }
+
+        state.days = newDays;
+        saveJSON(STORAGE_KEYS.DAYS, state.days);
+
+        // 若有設定交通住宿 CSV，一併同步
+        const logUrl = (state.logisticsCsvUrl || '').trim();
+        if (logUrl) {
+          try {
+            const lSep = logUrl.includes('?') ? '&' : '?';
+            const lRes = await fetch(`${logUrl}${lSep}_t=${Date.now()}`, { cache: 'no-store' });
+            if (lRes.ok) {
+              const lText = await lRes.text();
+              const lRows = parseCSV(lText);
+              state.logistics = transformLogisticsCsv(lRows, state.logistics);
+              saveJSON(STORAGE_KEYS.LOGISTICS, state.logistics);
+            }
+          } catch (lErr) {
+            console.warn('交通住宿 CSV 同步略過，沿用現有資料：', lErr);
+          }
+        }
+
+        const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+        state.lastSync = nowStr;
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, nowStr);
+
+        if (state.activeDayIndex >= state.days.length) {
+          state.activeDayIndex = 0;
+        }
+
+        renderAll();
+        updateSyncStatus(`已於 ${nowStr} 自動同步《東京行》試算表`);
+        if (showToastMessage) showToast(`已同步最新行程（共 ${state.days.length} 天）`);
+      } catch (err) {
+        console.error('同步失敗：', err);
+        updateSyncStatus('離線或同步失敗・已載入本機快取資料');
+        if (showToastMessage) showToast('無法連線至試算表，已顯示本機快取行程');
+      } finally {
+        setSyncLoading(false);
+      }
+    }
+
+    function setSyncLoading(isLoading) {
+      const icon = document.getElementById('syncIcon');
+      if (icon) {
+        icon.className = isLoading ? 'inline-block animate-spin' : 'inline-block';
+      }
+    }
+
+    function updateSyncStatus(text) {
+      const el = document.getElementById('syncStatusText');
+      if (el) el.textContent = text;
+    }
+
+    /**
+     * =========================================================================
+     * 補充說明標籤解析器（【景點】/【飲食】/【注意】/【備案】 + 超連結）
+     * =========================================================================
+     */
+    const TAG_STYLES = {
+      '【景點】': {
+        badgeClass: 'bg-blue-100 text-blue-900 border border-blue-200',
+        textClass: 'text-blue-950 font-medium',
+        icon: '🏛️'
+      },
+      '【飲食】': {
+        badgeClass: 'bg-amber-100 text-amber-900 border border-amber-200',
+        textClass: 'text-amber-950 font-medium',
+        icon: '🍽️'
+      },
+      '【注意】': {
+        badgeClass: 'bg-red-100 text-red-900 border border-red-200',
+        textClass: 'text-red-950 font-semibold',
+        icon: '⚠️'
+      },
+      '【備案】': {
+        badgeClass: 'bg-slate-200 text-slate-800 border border-slate-300',
+        textClass: 'text-slate-800 font-medium',
+        icon: '🔄'
+      }
+    };
+
+    function escapeHTML(str = '') {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function linkifyText(text = '') {
+      const escaped = escapeHTML(text);
+      return escaped.replace(
+        /(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-cobalt underline font-semibold break-all hover:text-blue-800">$1 ↗</a>'
+      );
+    }
+
+    /**
+     * 將補充說明字串拆分為多段標籤區塊，若無標籤則以一般說明卡片呈現
+     */
+    function renderParsedNotesHTML(rawNote = '') {
+      const trimmed = (rawNote || '').trim();
+      if (!trimmed) {
+        return `
+          <div class="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-4 text-sm text-muted text-center">
+            此時段目前沒有額外補充說明，可在《東京行》試算表對應的補充列新增內容。
+          </div>
+        `;
+      }
+
+      // 尋找所有【標籤】的位置
+      const tagRegex = /(【景點】|【飲食】|【注意】|【備案】)/g;
+      const matches = [...trimmed.matchAll(tagRegex)];
+
+      if (matches.length === 0) {
+        return `
+          <div class="rounded-xl bg-slate-50 border border-borderline p-3.5 text-sm text-slatebody leading-relaxed">
+            ${linkifyText(trimmed)}
+          </div>
+        `;
+      }
+
+      const blocks = [];
+      // 若標籤前有前言文字
+      const prefix = trimmed.slice(0, matches[0].index).trim();
+      if (prefix) {
+        blocks.push(`
+          <div class="rounded-xl bg-slate-50 border border-borderline p-3 text-sm text-slatebody leading-relaxed">
+            ${linkifyText(prefix)}
+          </div>
+        `);
+      }
+
+      for (let i = 0; i < matches.length; i++) {
+        const tag = matches[i][0];
+        const start = matches[i].index + tag.length;
+        const end = i + 1 < matches.length ? matches[i + 1].index : trimmed.length;
+        const content = trimmed.slice(start, end).trim().replace(/[；;]+$/, '').trim();
+        const style = TAG_STYLES[tag] || {
+          badgeClass: 'bg-slate-100 text-slate-800 border border-slate-200',
+          textClass: 'text-charcoal',
+          icon: '📌'
+        };
+
+        blocks.push(`
+          <div class="rounded-xl bg-white border border-borderline p-3.5 shadow-2xs space-y-1.5">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${style.badgeClass}">
+              <span>${style.icon}</span>
+              <span>${escapeHTML(tag)}</span>
+            </span>
+            <p class="text-sm leading-relaxed ${style.textClass}">
+              ${linkifyText(content)}
+            </p>
+          </div>
+        `);
+      }
+
+      return blocks.join('');
+    }
+
+    /**
+     * =========================================================================
+     * 畫面渲染邏輯
+     * =========================================================================
+     */
+    function applyFontScale() {
+      const root = document.documentElement;
+      const label = document.getElementById('fontSizeLabel');
+      const btn = document.getElementById('fontSizeBtn');
+      if (state.largeFont) {
+        root.classList.add('font-large');
+        if (label) label.textContent = '放大';
+        if (btn) btn.classList.add('ring-2', 'ring-sky-300');
+      } else {
+        root.classList.remove('font-large');
+        if (label) label.textContent = '標準';
+        if (btn) btn.classList.remove('ring-2', 'ring-sky-300');
+      }
+      localStorage.setItem(STORAGE_KEYS.LARGE_FONT, state.largeFont ? '1' : '0');
+    }
+
+    function renderDayTabs() {
+      const container = document.getElementById('dayTabs');
+      container.innerHTML = state.days.map((d, idx) => {
+        const active = idx === state.activeDayIndex;
+        return `
+          <button
+            type="button"
+            data-day-idx="${idx}"
+            class="day-tab-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex flex-col items-center min-w-[68px] ${
+              active
+                ? 'bg-white text-navy shadow-sm'
+                : 'bg-white/10 text-slate-100 hover:bg-white/20'
+            }"
+          >
+            <span>${escapeHTML(d.day)}</span>
+            <span class="text-[10px] font-normal ${active ? 'text-cobalt' : 'text-slate-300'}">${escapeHTML(d.date.replace(/[（）]/g, ''))}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.day-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeDayIndex = Number(btn.dataset.dayIdx);
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_DAY, String(state.activeDayIndex));
+          switchTab('itinerary');
+          renderDayTabs();
+          renderDaySummary();
+          renderSlotCards();
+          updateFooter();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderDaySummary() {
+      const d = state.days[state.activeDayIndex] || state.days[0];
+      const card = document.getElementById('daySummaryCard');
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-navy text-white text-xs sm:text-sm font-bold">${escapeHTML(d.day)}</span>
+            <span class="text-sm sm:text-base font-bold text-charcoal">${escapeHTML(d.date)}</span>
+          </div>
+          <span class="text-xs font-semibold text-cobalt bg-cobalt-light px-2.5 py-1 rounded-full">今日重點摘要</span>
+        </div>
+
+        <div class="space-y-2 text-xs sm:text-sm text-slatebody scale-base">
+          <div class="flex items-start gap-2">
+            <span class="font-bold text-navy shrink-0">🚆 路線：</span>
+            <span class="leading-relaxed">${escapeHTML(d.transit || '—')}</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="font-bold text-navy shrink-0">🏨 住宿／行李：</span>
+            <span class="leading-relaxed font-medium text-charcoal">${escapeHTML(d.stay || '—')}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function getCompletedKey(dayIndex, slotKey) {
+      const dayLabel = state.days[dayIndex]?.day || `Day ${dayIndex + 1}`;
+      return `${dayLabel}_${slotKey}`;
+    }
+
+    function renderSlotCards() {
+      const d = state.days[state.activeDayIndex] || state.days[0];
+      const container = document.getElementById('slotCardsContainer');
+
+      const slots = [
+        { key: 'morning', label: '上午行程', icon: '🌅', title: d.morning, note: d.morningNote },
+        { key: 'afternoon', label: '下午行程', icon: '☀️', title: d.afternoon, note: d.afternoonNote },
+        { key: 'evening', label: '晚上行程', icon: '🌙', title: d.evening, note: d.eveningNote }
+      ];
+
+      let completedCount = 0;
+
+      container.innerHTML = slots.map(slot => {
+        const compKey = getCompletedKey(state.activeDayIndex, slot.key);
+        const isDone = Boolean(state.completed[compKey]);
+        if (isDone) completedCount++;
+
+        const hasNote = Boolean((slot.note || '').trim());
+        // 偵測補充內容中出現的標籤徽章
+        const detectedTags = ['【景點】', '【飲食】', '【注意】', '【備案】'].filter(tag =>
+          (slot.note || '').includes(tag)
+        );
+
+        return `
+          <article
+            data-slot-key="${slot.key}"
+            class="slot-card group bg-white rounded-2xl border border-borderline p-4 shadow-sm hover:border-cobalt/60 transition cursor-pointer ${isDone ? 'completed-card' : ''}"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="text-base">${slot.icon}</span>
+                  <span class="text-xs font-bold tracking-wide uppercase px-2.5 py-0.5 rounded-md ${
+                    isDone ? 'bg-blue-100 text-cobalt' : 'bg-slate-100 text-navy'
+                  }">${slot.label}</span>
+                  ${
+                    hasNote
+                      ? `<span class="text-[11px] font-semibold text-cobalt bg-cobalt-light px-2 py-0.5 rounded-full">有補充說明</span>`
+                      : `<span class="text-[11px] text-muted">點擊查看詳情</span>`
+                  }
+                </div>
+
+                <h2 class="text-base sm:text-lg font-bold text-charcoal leading-snug scale-lg ${
+                  isDone ? 'line-through text-slate-500' : ''
+                }">
+                  ${escapeHTML(slot.title || '—')}
+                </h2>
+
+                ${
+                  detectedTags.length > 0
+                    ? `<div class="flex flex-wrap gap-1.5 mt-2.5">
+                        ${detectedTags.map(t => {
+                          const st = TAG_STYLES[t];
+                          return `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${st ? st.badgeClass : 'bg-slate-100 text-slate-700'}">${t}</span>`;
+                        }).join('')}
+                      </div>`
+                    : ''
+                }
+              </div>
+
+              <!-- 完成勾選按鈕（阻止冒泡以免誤觸開啟彈窗） -->
+              <button
+                type="button"
+                data-toggle-complete="${slot.key}"
+                aria-label="${isDone ? '取消完成' : '標記完成'}"
+                class="complete-btn shrink-0 w-10 h-10 rounded-xl border flex items-center justify-center text-base font-bold transition ${
+                  isDone
+                    ? 'bg-cobalt border-cobalt text-white shadow-xs'
+                    : 'bg-slate-50 border-slate-300 text-slate-400 hover:border-cobalt hover:text-cobalt'
+                }"
+              >
+                ${isDone ? '✓' : ''}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.getElementById('dayProgressText').textContent =
+        `今日進度：${completedCount} / ${slots.length} 時段完成`;
+
+      // 綁定卡片點擊開啟補充 Modal
+      container.querySelectorAll('.slot-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.complete-btn')) return;
+          const slotKey = card.dataset.slotKey;
+          openDetailModal(state.activeDayIndex, slotKey);
+        });
+      });
+
+      // 綁定勾選完成按鈕
+      container.querySelectorAll('.complete-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const slotKey = btn.dataset.toggleComplete;
+          toggleSlotComplete(state.activeDayIndex, slotKey);
+        });
+      });
+    }
+
+    function toggleSlotComplete(dayIndex, slotKey) {
+      const key = getCompletedKey(dayIndex, slotKey);
+      state.completed[key] = !state.completed[key];
+      saveJSON(STORAGE_KEYS.COMPLETED, state.completed);
+      renderSlotCards();
+      if (state.currentModalContext &&
+          state.currentModalContext.dayIndex === dayIndex &&
+          state.currentModalContext.slotKey === slotKey) {
+        updateModalCompleteBtnText(Boolean(state.completed[key]));
+      }
+    }
+
+    function renderLogisticsView() {
+      const staysEl = document.getElementById('staysContainer');
+      const transitsEl = document.getElementById('transitsContainer');
+
+      staysEl.innerHTML = (state.logistics.stays || []).map(item => `
+        <div class="rounded-xl border border-borderline bg-slate-50/70 p-3.5 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-charcoal text-sm sm:text-base">${escapeHTML(item.name)}</span>
+            <span class="text-xs font-semibold text-navy bg-blue-100/80 px-2.5 py-0.5 rounded-full">${escapeHTML(item.period)}</span>
+          </div>
+          ${item.luggage ? `<p class="text-xs sm:text-sm font-semibold text-cobalt">${escapeHTML(item.luggage)}</p>` : ''}
+          ${item.note ? `<p class="text-xs sm:text-sm text-slatebody leading-relaxed">${escapeHTML(item.note)}</p>` : ''}
+        </div>
+      `).join('');
+
+      transitsEl.innerHTML = (state.logistics.transits || []).map(item => `
+        <div class="rounded-xl border border-borderline bg-white p-3.5 space-y-1">
+          <div class="text-xs font-bold text-cobalt">${escapeHTML(item.day)}</div>
+          <div class="text-sm font-bold text-charcoal">${escapeHTML(item.route)}</div>
+          ${item.tip ? `<p class="text-xs sm:text-sm text-slatebody leading-relaxed">${escapeHTML(item.tip)}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function updateFooter() {
+      const d = state.days[state.activeDayIndex] || state.days[0];
+      const el = document.getElementById('footerDayInfo');
+      if (el) {
+        el.textContent = `${d.day}・${d.date}`;
+      }
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const itinView = document.getElementById('itineraryView');
+      const logView = document.getElementById('logisticsView');
+      const tabItin = document.getElementById('tabItineraryBtn');
+      const tabLog = document.getElementById('tabLogisticsBtn');
+
+      if (tabName === 'logistics') {
+        itinView.classList.add('hidden');
+        logView.classList.remove('hidden');
+        tabLog.className = 'py-2.5 px-3 rounded-lg text-sm font-bold bg-navy text-white shadow-sm transition flex items-center justify-center gap-1.5';
+        tabItin.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold text-slatebody hover:bg-slate-100 transition flex items-center justify-center gap-1.5';
+        renderLogisticsView();
+      } else {
+        logView.classList.add('hidden');
+        itinView.classList.remove('hidden');
+        tabItin.className = 'py-2.5 px-3 rounded-lg text-sm font-bold bg-navy text-white shadow-sm transition flex items-center justify-center gap-1.5';
+        tabLog.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold text-slatebody hover:bg-slate-100 transition flex items-center justify-center gap-1.5';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 時段補充 Modal 與同步設定 Modal 控制
+     * =========================================================================
+     */
+    function openDetailModal(dayIndex, slotKey) {
+      const d = state.days[dayIndex];
+      if (!d) return;
+
+      const slotMeta = {
+        morning: { label: '上午行程', title: d.morning, note: d.morningNote },
+        afternoon: { label: '下午行程', title: d.afternoon, note: d.afternoonNote },
+        evening: { label: '晚上行程', title: d.evening, note: d.eveningNote }
+      }[slotKey];
+
+      if (!slotMeta) return;
+      state.currentModalContext = { dayIndex, slotKey };
+
+      document.getElementById('modalDayBadge').textContent = `${d.day}・${d.date}`;
+      document.getElementById('modalSlotBadge').textContent = slotMeta.label;
+      document.getElementById('modalMainTitle').textContent = slotMeta.title || '—';
+      document.getElementById('modalBodyContent').innerHTML = renderParsedNotesHTML(slotMeta.note);
+
+      // 建立 Google Maps 搜尋關鍵字
+      const cleanQuery = (slotMeta.title || '')
+        .replace(/^\d{1,2}:\d{2}\s*/, '')
+        .replace(/（[^）]*）/g, ' ')
+        .replace(/➔/g, ' ')
+        .trim();
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanQuery || d.day + ' 東京')}`;
+      document.getElementById('modalMapsLink').href = mapsUrl;
+
+      const isDone = Boolean(state.completed[getCompletedKey(dayIndex, slotKey)]);
+      updateModalCompleteBtnText(isDone);
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function updateModalCompleteBtnText(isDone) {
+      const btn = document.getElementById('modalToggleCompleteBtn');
+      if (!btn) return;
+      btn.textContent = isDone ? '✓ 已完成（點擊取消）' : '標記為已完成';
+      btn.className = isDone
+        ? 'px-4 py-2.5 rounded-xl bg-cobalt text-white text-sm font-semibold transition'
+        : 'px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-charcoal text-sm font-semibold transition';
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.currentModalContext = null;
+    }
+
+    function openSettingsModal() {
+      document.getElementById('itineraryCsvInput').value = state.itineraryCsvUrl;
+      document.getElementById('logisticsCsvInput').value = state.logisticsCsvUrl;
+      const fb = document.getElementById('settingsFeedback');
+      fb.classList.add('hidden');
+
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      if (!banner || !text) return;
+
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2600);
+    }
+
+    function renderAll() {
+      renderDayTabs();
+      renderDaySummary();
+      renderSlotCards();
+      renderLogisticsView();
+      updateFooter();
+    }
+
+    /**
+     * =========================================================================
+     * 事件綁定與初始化
+     * =========================================================================
+     */
+    function bindEvents() {
+      document.getElementById('fontSizeBtn').addEventListener('click', () => {
+        state.largeFont = !state.largeFont;
+        applyFontScale();
+        showToast(state.largeFont ? '已切換為放大字體' : '已切換為標準字體');
+      });
+
+      document.getElementById('syncNowBtn').addEventListener('click', () => {
+        syncFromGoogleSheets(true);
+      });
+
+      document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('footerSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('closeSettingsModalBtn').addEventListener('click', closeSettingsModal);
+
+      document.getElementById('tabItineraryBtn').addEventListener('click', () => switchTab('itinerary'));
+      document.getElementById('tabLogisticsBtn').addEventListener('click', () => switchTab('logistics'));
+      document.getElementById('quickLogisticsBtn').addEventListener('click', () => {
+        switchTab('logistics');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
+      document.getElementById('detailModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeDetailModal();
+      });
+
+      document.getElementById('settingsModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeSettingsModal();
+      });
+
+      document.getElementById('modalToggleCompleteBtn').addEventListener('click', () => {
+        if (!state.currentModalContext) return;
+        toggleSlotComplete(state.currentModalContext.dayIndex, state.currentModalContext.slotKey);
+      });
+
+      document.getElementById('saveSyncBtn').addEventListener('click', async () => {
+        const itinVal = document.getElementById('itineraryCsvInput').value.trim();
+        const logVal = document.getElementById('logisticsCsvInput').value.trim();
+        const fb = document.getElementById('settingsFeedback');
+
+        state.itineraryCsvUrl = itinVal;
+        state.logisticsCsvUrl = logVal;
+        localStorage.setItem(STORAGE_KEYS.ITINERARY_CSV, itinVal);
+        localStorage.setItem(STORAGE_KEYS.LOGISTICS_CSV, logVal);
+
+        fb.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium bg-blue-50 text-cobalt border border-blue-200';
+        fb.textContent = '正在同步試算表資料...';
+        fb.classList.remove('hidden');
+
+        await syncFromGoogleSheets(false);
+
+        fb.className = 'rounded-xl px-3.5 py-2.5 text-xs font-medium bg-slate-100 text-charcoal border border-slate-200';
+        fb.textContent = itinVal
+          ? '已儲存連結並更新本機快取！之後開啟或按「同步」都會自動抓最新資料。'
+          : '已儲存設定（目前使用內建預設資料）。';
+        setTimeout(closeSettingsModal, 700);
+      });
+
+      document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+        state.days = structuredClone(DEFAULT_DAYS);
+        state.logistics = structuredClone(DEFAULT_LOGISTICS);
+        state.completed = {};
+        saveJSON(STORAGE_KEYS.DAYS, state.days);
+        saveJSON(STORAGE_KEYS.LOGISTICS, state.logistics);
+        saveJSON(STORAGE_KEYS.COMPLETED, state.completed);
+        renderAll();
+        updateSyncStatus('已還原為內建預設 8 天行程');
+        showToast('已還原為預設 8 天行程與住宿資料');
+        closeSettingsModal();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyFontScale();
+      renderAll();
+      bindEvents();
+
+      if (state.lastSync) {
+        updateSyncStatus(`上次同步：${state.lastSync}・支援離線快取`);
+      }
+
+      // 若已設定 CSV 網址，背景自動同步最新資料
+      if (state.itineraryCsvUrl) {
+        syncFromGoogleSheets(false);
+      }
+    });
+  </script>
+</body>
+</html>
