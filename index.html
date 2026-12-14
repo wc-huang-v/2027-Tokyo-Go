@@ -2,665 +2,483 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>東京 8 天自由行（2027/1/27–2/3）互動行程表</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>東京 8 天自由行（2027/1/27–2/3）</title>
   <style>
-    :root {
-      --navy-dark: #102542;
-      --navy-primary: #1B365D;
-      --navy-mid: #274C77;
-      --blue-accent: #1D4ED8;
-      --blue-soft: #EEF4FA;
-      --blue-border: #CBD5E1;
-      --bg-page: #F4F7FA;
-      --bg-card: #FFFFFF;
-      --text-main: #0F172A;
-      --text-sub: #475569;
-      --text-muted: #64748B;
-      --tag-spot-bg: #EFF6FF;
-      --tag-spot-text: #1D4ED8;
-      --tag-spot-border: #BFDBFE;
-      --tag-food-bg: #FFFBEB;
-      --tag-food-text: #B45309;
-      --tag-food-border: #FDE68A;
-      --tag-warn-bg: #FEF2F2;
-      --tag-warn-text: #B91C1C;
-      --tag-warn-border: #FECACA;
-      --tag-plan-bg: #F0FDF4;
-      --tag-plan-text: #15803D;
-      --tag-plan-border: #BBF7D0;
-      --tag-transit-bg: #F1F5F9;
-      --tag-transit-text: #1E3A8A;
-      --tag-transit-border: #CBD5E1;
-      --font-scale: 1;
-    }
-
-    body.large-text {
-      --font-scale: 1.18;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      font-size: calc(16px * var(--font-scale));
-      line-height: 1.55;
-      padding-bottom: 36px;
-    }
-
-    header {
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-primary) 100%);
-      color: #FFFFFF;
-      padding: 16px 16px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      box-shadow: 0 2px 10px rgba(16, 37, 66, 0.18);
-    }
-
-    .header-top {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .title-group h1 {
-      margin: 0;
-      font-size: calc(1.22rem * var(--font-scale));
-      font-weight: 800;
-      letter-spacing: 0.02em;
-    }
-
-    .title-group .subtitle {
-      font-size: calc(0.8rem * var(--font-scale));
-      color: #CBD5E1;
-      margin-top: 2px;
-    }
-
-    .toolbar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .btn-tool {
-      background: rgba(255, 255, 255, 0.14);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: calc(0.82rem * var(--font-scale));
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: background 0.15s;
-    }
-
-    .btn-tool:hover, .btn-tool:active {
-      background: rgba(255, 255, 255, 0.26);
-    }
-
-    .main-tabs {
-      max-width: 820px;
-      margin: 12px auto 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .main-tab {
-      background: rgba(255, 255, 255, 0.12);
-      color: #E2E8F0;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: calc(0.92rem * var(--font-scale));
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .main-tab.active {
-      background: #FFFFFF;
-      color: var(--navy-primary);
-      border-color: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-    }
-
-    .container {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 14px 14px 0;
-    }
-
-    .status-banner {
-      background: var(--blue-soft);
-      border: 1px solid var(--blue-border);
-      color: var(--navy-primary);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: calc(0.82rem * var(--font-scale));
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .day-scroller {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-      scrollbar-width: thin;
-    }
-
-    .day-pill {
-      flex: 0 0 auto;
-      background: #FFFFFF;
-      border: 1.5px solid var(--blue-border);
-      border-radius: 12px;
-      padding: 8px 14px;
-      cursor: pointer;
-      text-align: center;
-      min-width: 86px;
-      transition: all 0.15s;
-    }
-
-    .day-pill .d-num {
-      display: block;
-      font-weight: 800;
-      font-size: calc(0.92rem * var(--font-scale));
-      color: var(--navy-primary);
-    }
-
-    .day-pill .d-date {
-      display: block;
-      font-size: calc(0.76rem * var(--font-scale));
-      color: var(--text-sub);
-      margin-top: 1px;
-    }
-
-    .day-pill.active {
-      background: var(--navy-primary);
-      border-color: var(--navy-primary);
-      box-shadow: 0 3px 8px rgba(27, 54, 93, 0.25);
-    }
-
-    .day-pill.active .d-num,
-    .day-pill.active .d-date {
-      color: #FFFFFF;
-    }
-
-    .summary-card {
-      background: #FFFFFF;
-      border: 1.5px solid var(--navy-mid);
-      border-left: 6px solid var(--navy-primary);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-    }
-
-    .summary-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .summary-title {
-      font-size: calc(1.1rem * var(--font-scale));
-      font-weight: 800;
-      color: var(--navy-primary);
-    }
-
-    .progress-pill {
-      background: var(--blue-soft);
-      color: var(--navy-primary);
-      border: 1px solid var(--blue-border);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: calc(0.78rem * var(--font-scale));
-      font-weight: 700;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-
-    .summary-row {
-      background: #F8FAFC;
-      border: 1px solid #E2E8F0;
-      border-radius: 9px;
-      padding: 8px 11px;
-      font-size: calc(0.88rem * var(--font-scale));
-    }
-
-    .summary-label {
-      font-weight: 800;
-      color: var(--navy-mid);
-      display: block;
-      font-size: calc(0.78rem * var(--font-scale));
-      margin-bottom: 2px;
-    }
-
-    .slot-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .slot-card {
-      background: #FFFFFF;
-      border: 1.5px solid var(--blue-border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-
-    .slot-card:hover {
-      border-color: var(--navy-mid);
-      box-shadow: 0 4px 12px rgba(27, 54, 93, 0.1);
-    }
-
-    .slot-card.done {
-      background: #F8FAFC;
-      border-color: #CBD5E1;
-      opacity: 0.85;
-    }
-
-    .slot-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .slot-period {
-      font-size: calc(0.8rem * var(--font-scale));
-      font-weight: 800;
-      color: var(--navy-mid);
-      background: var(--blue-soft);
-      padding: 3px 9px;
-      border-radius: 6px;
-    }
-
-    .badge-note-yes {
-      font-size: calc(0.76rem * var(--font-scale));
-      font-weight: 700;
-      background: #DBEAFE;
-      color: #1E40AF;
-      border: 1px solid #93C5FD;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .badge-note-no {
-      font-size: calc(0.76rem * var(--font-scale));
-      font-weight: 600;
-      background: #F1F5F9;
-      color: #64748B;
-      border: 1px solid #E2E8F0;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .slot-main-text {
-      font-size: calc(1.04rem * var(--font-scale));
-      font-weight: 800;
-      color: var(--text-main);
-      white-space: pre-line;
-      margin: 4px 0 8px;
-    }
-
-    .slot-card.done .slot-main-text {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .short-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .short-chip {
-      font-size: calc(0.78rem * var(--font-scale));
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 7px;
-      border: 1px solid transparent;
-    }
-
-    .tag-spot { background: var(--tag-spot-bg); color: var(--tag-spot-text); border-color: var(--tag-spot-border); }
-    .tag-food { background: var(--tag-food-bg); color: var(--tag-food-text); border-color: var(--tag-food-border); }
-    .tag-warn { background: var(--tag-warn-bg); color: var(--tag-warn-text); border-color: var(--tag-warn-border); }
-    .tag-plan { background: var(--tag-plan-bg); color: var(--tag-plan-text); border-color: var(--tag-plan-border); }
-    .tag-transit { background: var(--tag-transit-bg); color: var(--tag-transit-text); border-color: var(--tag-transit-border); }
-
-    .day-nav-footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .btn-nav {
-      flex: 1;
-      background: #FFFFFF;
-      border: 1.5px solid var(--navy-primary);
-      color: var(--navy-primary);
-      border-radius: 10px;
-      padding: 10px;
-      font-weight: 700;
-      font-size: calc(0.9rem * var(--font-scale));
-      cursor: pointer;
-    }
-
-    .btn-nav:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .section-heading {
-      font-size: calc(1.06rem * var(--font-scale));
-      font-weight: 800;
-      color: var(--navy-primary);
-      margin: 16px 0 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .info-card {
-      background: #FFFFFF;
-      border: 1.5px solid var(--blue-border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
-
-    .info-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-
-    .info-card-title {
-      font-size: calc(1.04rem * var(--font-scale));
-      font-weight: 800;
-      color: var(--navy-primary);
-    }
-
-    .info-date-badge {
-      background: var(--navy-primary);
-      color: #FFFFFF;
-      font-size: calc(0.76rem * var(--font-scale));
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 7px;
-      white-space: pre-line;
-    }
-
-    .info-detail {
-      font-size: calc(0.88rem * var(--font-scale));
-      color: var(--text-main);
-      margin: 5px 0;
-      white-space: pre-line;
-    }
-
-    .info-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .btn-action-sm {
-      background: var(--blue-soft);
-      color: var(--navy-primary);
-      border: 1px solid var(--blue-border);
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: calc(0.82rem * var(--font-scale));
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn-action-primary {
-      background: var(--blue-accent);
-      color: #FFFFFF;
-      border-color: var(--blue-accent);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
-      padding: 12px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    @media (min-width: 640px) {
-      .modal-backdrop {
-        align-items: center;
-      }
-    }
-
-    .modal-box {
-      background: #FFFFFF;
-      width: 100%;
-      max-width: 620px;
-      max-height: 86vh;
-      overflow-y: auto;
-      border-radius: 18px;
-      padding: 18px 18px 20px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      border-bottom: 1.5px solid #E2E8F0;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-    }
-
-    .modal-head h3 {
-      margin: 4px 0 0;
-      font-size: calc(1.12rem * var(--font-scale));
-      color: var(--navy-primary);
-    }
-
-    .btn-close {
-      background: #F1F5F9;
-      border: none;
-      border-radius: 8px;
-      width: 34px;
-      height: 34px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--text-main);
-    }
-
-    .note-block {
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      border: 1.5px solid var(--blue-border);
-      background: #F8FAFC;
-    }
-
-    .note-block-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-
-    .note-tag-pill {
-      font-size: calc(0.76rem * var(--font-scale));
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .note-short-title {
-      font-size: calc(1rem * var(--font-scale));
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .note-body-text {
-      font-size: calc(0.92rem * var(--font-scale));
-      color: #1E293B;
-      white-space: pre-line;
-    }
-
-    .note-body-text a {
-      color: var(--blue-accent);
-      font-weight: 700;
-      word-break: break-all;
-    }
-
-    .empty-note-box {
-      background: #F8FAFC;
-      border: 1.5px dashed #CBD5E1;
-      border-radius: 12px;
-      padding: 16px;
-      text-align: center;
-      color: var(--text-sub);
-      font-size: calc(0.92rem * var(--font-scale));
-    }
-
-    .modal-footer-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #E2E8F0;
-    }
-
-    .btn-full {
-      flex: 1;
-      min-width: 140px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: calc(0.9rem * var(--font-scale));
-      cursor: pointer;
-      text-align: center;
-      text-decoration: none;
-      border: 1.5px solid var(--navy-primary);
-    }
-
-    .input-group {
-      margin-bottom: 12px;
-    }
-
-    .input-group label {
-      display: block;
-      font-weight: 800;
-      font-size: calc(0.86rem * var(--font-scale));
-      color: var(--navy-primary);
-      margin-bottom: 4px;
-    }
-
-    .input-group input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid #CBD5E1;
-      border-radius: 9px;
-      font-size: 0.92rem;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
-    .guide-box {
-      background: #F8FAFC;
-      border: 1px solid #CBD5E1;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: calc(0.82rem * var(--font-scale));
-      color: var(--text-sub);
-      margin-bottom: 12px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--navy-dark);
-      color: #FFFFFF;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 80;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
+    :root { --navy:#1B365D; --navy-d:#102542; --blue:#1D4ED8; --soft:#EEF4FA; --bd:#CBD5E1; --bg:#F4F7FA; --txt:#0F172A; --sub:#475569; --sc:1; }
+    body.lg { --sc:1.18; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif; background:var(--bg); color:var(--txt); font-size:calc(16px * var(--sc)); line-height:1.55; padding-bottom:32px; }
+    header { background:linear-gradient(135deg,var(--navy-d),var(--navy)); color:#fff; padding:14px 16px; position:sticky; top:0; z-index:20; box-shadow:0 2px 8px rgba(0,0,0,.18); }
+    .wrap { max-width:820px; margin:0 auto; }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    h1 { margin:0; font-size:calc(1.2rem * var(--sc)); }
+    .sub { font-size:calc(.8rem * var(--sc)); color:#CBD5E1; }
+    .tools { display:flex; gap:6px; flex-wrap:wrap; }
+    .btn { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:8px; padding:6px 10px; font-size:calc(.82rem * var(--sc)); font-weight:700; cursor:pointer; }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+    .tab { background:rgba(255,255,255,.12); color:#E2E8F0; border:1px solid rgba(255,255,255,.22); border-radius:9px; padding:8px; font-weight:700; font-size:calc(.9rem * var(--sc)); cursor:pointer; }
+    .tab.active { background:#fff; color:var(--navy); border-color:#fff; }
+    main { max-width:820px; margin:0 auto; padding:12px 14px 0; }
+    .status { background:var(--soft); border:1px solid var(--bd); color:var(--navy); border-radius:10px; padding:8px 12px; font-size:calc(.82rem * var(--sc)); display:flex; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .days { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px; }
+    .day-btn { flex:0 0 auto; background:#fff; border:1.5px solid var(--bd); border-radius:11px; padding:7px 13px; cursor:pointer; text-align:center; min-width:84px; }
+    .day-btn b { display:block; color:var(--navy); font-size:calc(.92rem * var(--sc)); }
+    .day-btn span { font-size:calc(.75rem * var(--sc)); color:var(--sub); }
+    .day-btn.active { background:var(--navy); border-color:var(--navy); }
+    .day-btn.active b, .day-btn.active span { color:#fff; }
+    .summary { background:#fff; border:1.5px solid #274C77; border-left:6px solid var(--navy); border-radius:13px; padding:13px 15px; margin-bottom:13px; }
+    .sum-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-weight:800; color:var(--navy); font-size:calc(1.08rem * var(--sc)); }
+    .pill { background:var(--soft); border:1px solid var(--bd); border-radius:99px; padding:2px 10px; font-size:calc(.78rem * var(--sc)); }
+    .sum-row { background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:7px 10px; margin-top:6px; font-size:calc(.88rem * var(--sc)); }
+    .sum-row small { display:block; font-weight:800; color:#274C77; font-size:calc(.76rem * var(--sc)); }
+    .card { background:#fff; border:1.5px solid var(--bd); border-radius:13px; padding:13px 15px; margin-bottom:11px; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.04); }
+    .card.done { background:#F8FAFC; opacity:.82; }
+    .card.done .main-txt { text-decoration:line-through; color:#64748B; }
+    .card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:5px; }
+    .period { background:var(--soft); color:var(--navy); font-weight:800; font-size:calc(.8rem * var(--sc)); padding:2px 8px; border-radius:6px; }
+    .b-yes { background:#DBEAFE; color:#1E40AF; border:1px solid #93C5FD; font-size:calc(.75rem * var(--sc)); font-weight:700; padding:2px 8px; border-radius:99px; }
+    .b-no { background:#F1F5F9; color:#64748B; font-size:calc(.75rem * var(--sc)); padding:2px 8px; border-radius:99px; }
+    .main-txt { font-weight:800; font-size:calc(1.02rem * var(--sc)); white-space:pre-line; margin:4px 0 6px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { font-size:calc(.76rem * var(--sc)); font-weight:700; padding:2px 8px; border-radius:6px; border:1px solid; }
+    .t-spot { background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE; }
+    .t-food { background:#FFFBEB; color:#B45309; border-color:#FDE68A; }
+    .t-warn { background:#FEF2F2; color:#B91C1C; border-color:#FECACA; }
+    .t-plan { background:#F0FDF4; color:#15803D; border-color:#BBF7D0; }
+    .nav-foot { display:flex; gap:10px; margin-top:14px; }
+    .nav-btn { flex:1; background:#fff; border:1.5px solid var(--navy); color:var(--navy); border-radius:10px; padding:10px; font-weight:700; cursor:pointer; }
+    .nav-btn:disabled { opacity:.4; }
+    h2 { font-size:calc(1.05rem * var(--sc)); color:var(--navy); margin:16px 0 9px; }
+    .icard { background:#fff; border:1.5px solid var(--bd); border-radius:13px; padding:13px 15px; margin-bottom:11px; }
+    .icard-top { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px; font-weight:800; color:var(--navy); }
+    .ibadge { background:var(--navy); color:#fff; font-size:calc(.75rem * var(--sc)); padding:2px 8px; border-radius:6px; white-space:pre-line; }
+    .idetail { font-size:calc(.88rem * var(--sc)); margin:4px 0; white-space:pre-line; }
+    .iacts { display:flex; gap:8px; flex-wrap:wrap; margin-top:9px; }
+    .abtn { background:var(--soft); color:var(--navy); border:1px solid var(--bd); border-radius:8px; padding:6px 10px; font-size:calc(.8rem * var(--sc)); font-weight:700; cursor:pointer; text-decoration:none; }
+    .abtn.pri { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .modal { position:fixed; inset:0; background:rgba(15,23,42,.58); display:none; align-items:flex-end; justify-content:center; z-index:50; padding:12px; }
+    .modal.open { display:flex; }
+    @media(min-width:640px){ .modal{ align-items:center; } }
+    .mbox { background:#fff; width:100%; max-width:600px; max-height:85vh; overflow-y:auto; border-radius:16px; padding:16px; }
+    .mhead { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1.5px solid #E2E8F0; padding-bottom:9px; margin-bottom:11px; }
+    .mhead h3 { margin:4px 0 0; color:var(--navy); font-size:calc(1.1rem * var(--sc)); }
+    .xbtn { background:#F1F5F9; border:none; border-radius:8px; width:32px; height:32px; font-weight:800; cursor:pointer; }
+    .nblk { background:#F8FAFC; border:1.5px solid var(--bd); border-radius:11px; padding:11px 13px; margin-bottom:9px; }
+    .nblk-h { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:5px; font-weight:800; }
+    .nbody { font-size:calc(.92rem * var(--sc)); white-space:pre-line; }
+    .nbody a { color:var(--blue); font-weight:700; word-break:break-all; }
+    .empty { background:#F8FAFC; border:1.5px dashed var(--bd); border-radius:11px; padding:15px; text-align:center; color:var(--sub); }
+    .mfoot { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:11px; border-top:1px solid #E2E8F0; }
+    .fbtn { flex:1; min-width:130px; padding:10px; border-radius:9px; font-weight:700; text-align:center; text-decoration:none; border:1.5px solid var(--navy); cursor:pointer; }
+    .inp { width:100%; padding:9px 11px; border:1.5px solid var(--bd); border-radius:8px; margin:4px 0 10px; font-size:.9rem; }
+    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--navy-d); color:#fff; padding:9px 16px; border-radius:99px; font-size:.86rem; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s; z-index:80; }
+    .toast.show { opacity:1; }
   </style>
 </head>
 <body>
-
 <header>
-  <div class="header-top">
-    <div class="title-group">
-      <h1>東京 8 天自由行</h1>
-      <div class="subtitle">2027/1/27（三）– 2/3（三）｜隨身行程與資訊卡</div>
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <h1>東京 8 天自由行</h1>
+        <div class="sub">2027/1/27（三）– 2/3（三）｜隨身行程與資訊卡</div>
+      </div>
+      <div class="tools">
+        <button class="btn" id="btnFont" onclick="toggleFont()">A+ 標準</button>
+        <button class="btn" onclick="openM('guideM')">🗺️ 欄位對照</button>
+        <button class="btn" onclick="syncSheets(true)">↻ 同步</button>
+        <button class="btn" onclick="openSettings()">⚙️ 設定</button>
+      </div>
     </div>
-    <div class="toolbar">
-      <button class="btn-tool" id="btnFont" onclick="toggleFontSize()">A+ 標準</button>
-      <button class="btn-tool" onclick="openGuideModal()">🗺️ 欄位對照</button>
-      <button class="btn-tool" onclick="syncFromSheets(true)">↻
+    <div class="tabs">
+      <button class="tab active" id="tItin" onclick="setTab('itin')">📅 每日詳細行程</button>
+      <button class="tab" id="tCard" onclick="setTab('card')">🏨 交通與住宿快查</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="status">
+    <span id="stTxt">✅ 已內建《東京行》試算表自動連線</span>
+    <b id="progTxt">總進度 0/23</b>
+  </div>
+
+  <div id="vItin">
+    <div class="days" id="dayBar"></div>
+    <div class="summary" id="sumBox"></div>
+    <div id="slotBox"></div>
+    <div class="nav-foot">
+      <button class="nav-btn" id="prevB" onclick="stepDay(-1)">← 上一天</button>
+      <button class="nav-btn" id="nextB" onclick="stepDay(1)">下一天 →</button>
+    </div>
+  </div>
+
+  <div id="vCard" style="display:none;">
+    <h2>🏨 住宿據點與行李安排（8 天 7 夜）</h2>
+    <div id="stayBox"></div>
+    <h2>🚆 關鍵交通站點與轉乘資訊卡</h2>
+    <div id="tranBox"></div>
+  </div>
+</main>
+
+<div class="modal" id="slotM" onclick="bgClose(event,'slotM')">
+  <div class="mbox">
+    <div class="mhead">
+      <div><span class="period" id="mBadge"></span><h3 id="mTitle"></h3></div>
+      <button class="xbtn" onclick="closeM('slotM')">✕</button>
+    </div>
+    <div id="mBody"></div>
+    <div class="mfoot">
+      <a class="fbtn" id="mMap" href="#" target="_blank" rel="noopener" style="background:#EEF4FA;color:#1B365D;">📍 Google Maps 搜尋</a>
+      <button class="fbtn" id="mDone" onclick="toggleDone()" style="background:#1B365D;color:#fff;">☑️ 標記為已完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="setM" onclick="bgClose(event,'setM')">
+  <div class="mbox">
+    <div class="mhead">
+      <div><span class="period">Google 試算表同步</span><h3>⚙️ CSV 自動同步設定</h3></div>
+      <button class="xbtn" onclick="closeM('setM')">✕</button>
+    </div>
+    <p style="font-size:.85rem;color:#475569;margin-top:0;">已內建《東京行》試算表連結，免手動貼上即可按「↻ 同步」更新：</p>
+    <label><b>1. 「行程」工作表 CSV 網址</b></label>
+    <input class="inp" type="text" id="inU1" />
+    <label><b>2. 「交通、住宿資訊卡」CSV 網址</b></label>
+    <input class="inp" type="text" id="inU2" />
+    <div class="mfoot">
+      <button class="fbtn" onclick="resetUrls()" style="background:#F8FAFC;color:#1B365D;border-color:#CBD5E1;">恢復內建網址</button>
+      <button class="fbtn" onclick="saveUrls()" style="background:#1D4ED8;color:#fff;border-color:#1D4ED8;">儲存並同步</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="guideM" onclick="bgClose(event,'guideM')">
+  <div class="mbox">
+    <div class="mhead">
+      <div><span class="period">試算表 ⇄ 網頁對照</span><h3>🗺️ 欄位對應位置說明</h3></div>
+      <button class="xbtn" onclick="closeM('guideM')">✕</button>
+    </div>
+    <div class="nblk">
+      <div class="nblk-h"><span class="chip t-spot">行程工作表</span><span>自動偵測「天數」標題列</span></div>
+      <div class="nbody">• <b>A 欄（天數）＆ B 欄（日期）</b>：頂部天數按鈕與今日重點標題。
+• <b>C / D / E 欄（上・下・晚上行程）</b>：主行程列顯示於卡片；下一列補充支援「【標籤】短標題：詳細說明」（填「—」表示無補充）。
+• <b>F 欄（主要交通方式）</b>：每日上方「主要交通」摘要。
+• <b>G 欄（住宿據點 ＆ 行李狀態）</b>：每日上方「住宿與行李」摘要。</div>
+    </div>
+    <div class="nblk">
+      <div class="nblk-h"><span class="chip t-plan">交通、住宿資訊卡</span><span>自動對齊「類別 / 名稱」標題列</span></div>
+      <div class="nbody">• <b>類別</b>：含「住宿」歸入上方住宿卡，其餘歸入下方交通卡。
+• <b>名稱 / 使用日期 / 日文地址 / 時間 / 預約代號 / 注意事項</b>：依序顯示於資訊卡並支援一鍵複製與地圖導航。</div>
+    </div>
+    <div class="mfoot"><button class="fbtn" onclick="closeM('guideM')" style="background:#1B365D;color:#fff;">我了解了</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SID = "11tLvdAE2wHKNIJNc2y8CQay00kZ3PVCY-wmraGnie8A";
+const DEF_U1 = `https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("行程")}`;
+const DEF_U2 = `https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("交通、住宿資訊卡")}`;
+
+const DEF_ITIN = [
+  { day:"Day 1", date:"1/27（三）", slots:[
+    { period:"上午行程", main:"10:55 抵達成田機場（入境・領行李）", note:"—" },
+    { period:"下午行程", main:"12:30 搭車進市區\n15:00 抵達民宿放行李", note:"【注意】 N'EX 成田特快（或 Skyliner 轉山手線）" },
+    { period:"晚上行程", main:"新宿／涉谷逛街・晚餐", note:"【注意】保暖衣物與補給：順便採買禦寒保暖衣物與日用品補給" }
+  ], transit:"成田機場 ➔ N'EX 成田特快（或 Skyliner 轉山手線）➔ 新宿／涉谷", stay:"大久保站 Airbnb📦 大行李箱放民宿" },
+  { day:"Day 2", date:"1/28（四）", slots:[
+    { period:"上午行程", main:"09:30 東京都美術館《奧賽美術館展》", note:"【景點】奧賽展與聯名周邊：建議一開館入場；逛特設商店買聯名周邊\n【注意】購票彈性提醒：1/28 平日免日時指定預約（1/30 起假日及 3 月全日才實施），屬非必須事前購買項目，可提前網購電子票省去現場排隊，亦可現場購票" },
+    { period:"下午行程", main:"秋葉原電器與動漫採買", note:"【景點】秋葉原動漫模型店：重點逛 Radio 會館、Animate 等店\n【飲食】秋葉原午餐備案：可順道在秋葉原吃午餐" },
+    { period:"晚上行程", main:"新宿民宿晚餐、自由逛街", note:"【注意】新宿藥妝補貨：可視體力於新宿周邊藥妝店補貨" }
+  ], transit:"新宿 ➔ 上野（JR／地鐵約 25 分）➔ JR 山手線至秋葉原（約 4 分）➔ JR 中央・總武線返新宿", stay:"大久保站 Airbnb📦 大行李箱放民宿" },
+  { day:"Day 3", date:"1/29（五）", slots:[
+    { period:"上午行程", main:"10:30 南町田 Granberry Park ➔ 史努比博物館看展", note:"【景點】史努比博物館看展：配合 13:00 DIY，建議上午先逛展區\n【飲食】園區午餐推薦：PEANUTS Cafe 或 Granberry Park 園區餐廳" },
+    { period:"下午行程", main:"13:00 史努比 DIY 手作體驗（已預訂）➔ 逛 Outlet 園區", note:"【注意】13:00 準時 DIY 報到：已預訂手作體驗，結束後再逛 Outlet" },
+    { period:"晚上行程", main:"返回市區晚餐、自由活動", note:"—" }
+  ], transit:"涉谷 ➔ 東急田園都市線（急行，約 35 分）➔ 南町田 Grandberry Park 站", stay:"大久保站 Airbnb📦 大行李箱放民宿" },
+  { day:"Day 4", date:"1/30（六）", slots:[
+    { period:"上午行程", main:"08:30 明治神宮 ➔ 10:15 豪德寺", note:"【景點】明治神宮大鳥居：看大鳥居與酒桶牆（16:10 關門）\n【注意】豪德寺授與所時間：08:00–15:00 開放，注意參拜與買招財貓時間" },
+    { period:"下午行程", main:"中目黑散步", note:"【飲食】目黑川咖啡與選物：沿線咖啡廳與選物店多，週六下午較易客滿建議提早候位" },
+    { period:"晚上行程", main:"新宿民宿晚餐、整理過夜包", note:"【注意】分裝過夜包與打包：整理隔日河口湖 2 天 1 夜過夜包，並將大行李箱打包準備寄放" }
+  ], transit:"新宿（副都心線／山手線）➔ 明治神宮前／原宿 ➔ 千代田線直通小田急線至豪德寺站（或世田谷線至宮之坂站）➔ 轉乘前往中目黑 ➔ 副都心線直達返新宿", stay:"大久保站 Airbnb📦 晚間打包大行李箱" },
+  { day:"Day 5", date:"1/31（日）", slots:[
+    { period:"上午行程", main:"08:00 退房・寄放大行李\n09:00 前往河口湖", note:"【注意】輕裝出發寄大行李：僅帶輕裝過夜包前往，大行李寄放新宿或東京／上野站" },
+    { period:"下午行程", main:"河口湖遊覽（大石公園・天上山公園纜車）", note:"【景點】河口湖紅線巴士：搭周遊巴士（紅線），可視時間替換「新倉山淺間公園」" },
+    { period:"晚上行程", main:"17:00 入住溫泉飯店\n20:00 河口湖冬花火（必去）", note:"—" }
+  ], transit:"新宿（Busta 新宿 4F）➔ 高速巴士（約 1 小時 45 分）➔ 河口湖站", stay:"河口湖溫泉飯店🎒 輕裝過夜包（大行李寄放新宿或東京／上野站）" },
+  { day:"Day 6", date:"2/1（一）", slots:[
+    { period:"上午行程", main:"08:30 河口湖出發經御殿場\n11:00 大湧谷（必去）", note:"—" },
+    { period:"下午行程", main:"13:30 登山纜車＋電車下山\n15:30 返回東京", note:"【飲食】大湧谷名產黑玉子：必吃溫泉黑玉子（傳說吃一顆延壽七年）\n【注意】小田原轉新幹線：下山經小田原站轉乘 JR 新幹線返回東京" },
+    { period:"晚上行程", main:"17:00 領大行李・入住第二處民宿", note:"【注意】領大行李再入住：先領回寄放的大行李再赴上野／日暮里／淺草民宿" }
+  ], transit:"富士急巴士 ➔ 小田急箱根高速巴士 ➔ 箱根空中纜車／登山電車 ➔ JR 新幹線回東京", stay:"第二處 Airbnb（上野／日暮里／淺草）📦 領回大行李箱入住" },
+  { day:"Day 7", date:"2/2（二）", slots:[
+    { period:"上午行程", main:"10:00 龜有銅像散步", note:"【景點】兩津銅像與 Ario 備案：北口祭典兩津、龜有公園長椅兩津 ➔ 南口歡迎像、香取神社；備案逛 Ario 龜有（3F 免費派出所實景）\n【飲食】Ario 龜有午餐備案：若天候或腳力考量可於 1F 美食街午餐" },
+    { period:"下午行程", main:"淺草寺・雷門 ➔ 隅田公園", note:"【景點】淺草展望台與鷲神社：先上淺草文化觀光中心 8F 免費展望台 ➔ 五重塔；若腳力足可往北步行 10 分順遊鷲神社（17:00 關門）\n【飲食】仲見世通小吃時間：小吃多於 17:00 打烊，留意採買時間" },
+    { period:"晚上行程", main:"18:30 東京晴空塔（敘敘苑晚餐）", note:"【景點】跨河步道往晴空塔：17:00 後從隅田公園走 Sumida River Walk（約 15–20 分）或搭東武線 1 站直達" }
+  ], transit:"上野／淺草 ➔ 龜有（JR 常磐線各站停車／千代田線）➔ 北千住轉東武晴空塔線至淺草（約 25 分）➔ 步行 Sumida River Walk（或東武線 1 站）至晴空塔", stay:"第二處 Airbnb（上野／日暮里／淺草）📦 晚間打包所有戰利品" },
+  { day:"Day 8", date:"2/3（三）", slots:[
+    { period:"上午行程", main:"08:15 退房出發\n09:45 抵達成田機場報到安檢", note:"【注意】全員大行李直達機場：預留免稅店採買與安檢通關時間" },
+    { period:"下午行程", main:"12:10 班機起飛返家", note:"—" },
+    { period:"晚上行程", main:"—", note:"—" }
+  ], transit:"上野／日暮里 ➔ 京成電鐵 Skyliner（約 41 分）或淺草 ➔ Access 特急（約 55 分）➔ 成田機場", stay:"返程（全員與大行李箱直達機場）" }
+];
+
+const DEF_CARDS = [
+  { type:"stay", title:"大久保站 Airbnb📦 大行李箱放置民宿", date:"1/27（三）～ 1/31（日）（4 晚）", address:"（請填入正式日文地址）東京都新宿区〇〇", time:"Check-in：16:00 後 / Check-out：10:00 前", code:"（待填入 Airbnb 確認碼）", note:"大行李箱全程放置民宿；1/31 退房後大行李改寄放車站，僅帶輕裝過夜包赴河口湖。" },
+  { type:"stay", title:"河口湖溫泉飯店", date:"1/31（日）～ 2/1（一）（1 晚）", address:"（請填入正式日文地址）山梨県南都留郡富士河口湖町〇〇", time:"Check-in：15:00～17:00 / Check-out：10:00 前", code:"（待填入訂房確認碼）", note:"僅帶輕裝過夜包入住；留意飯店接駁車時刻與冬花火（20:00）會場步行／接駁動線。" },
+  { type:"stay", title:"第二處 Airbnb（上野／日暮里／淺草）", date:"2/1（一）～ 2/3（三）（2 晚）", address:"（請填入正式日文地址）東京都台東区〇〇", time:"Check-in：15:00～17:00 / Check-out：08:15 退房", code:"（待填入 Airbnb 確認碼）", note:"2/1 傍晚先領回寄放大行李箱再入住；2/2 晚間打包所有戰利品，2/3 帶大行李直達機場。" },
+  { type:"transit", title:"成田國際機場（NRT）", date:"1/27 10:55 抵達 / 2/3 12:10 起飛", address:"千葉県成田市古込1-1", time:"去程：N'EX／Skyliner / 回程：09:45 機場報到", code:"（待填入機票訂位代號）", note:"去程入境領大行李搭車進新宿；回程 08:15 退房帶大行李搭 Skyliner 或 Access 特急。" },
+  { type:"transit", title:"Busta 新宿（新宿高速巴士總站 4F）", date:"1/31（日）09:00 前往河口湖", address:"東京都渋谷区千駄ヶ谷5-24-55（JR 新宿站南口直結 4F 乘車處）", time:"08:45～09:30 發車（車程約 1 小時 45 分）", code:"（待填入巴士預約代號）", note:"大行李先寄放新宿／東京／上野站，僅帶過夜包提前 15 分鐘至 4F 候車；出示電子 QR Code 上車。" }
+];
+
+const K = { U1:"tk27_u1", U2:"tk27_u2", D1:"tk27_d1", D2:"tk27_d2", TS:"tk27_ts", DN:"tk27_dn", LG:"tk27_lg" };
+let itin = JSON.parse(localStorage.getItem(K.D1) || "null") || DEF_ITIN;
+let cards = JSON.parse(localStorage.getItem(K.D2) || "null") || DEF_CARDS;
+let done = JSON.parse(localStorage.getItem(K.DN) || "{}");
+let curDay = 0, curSlot = null;
+
+function parseCSV(txt) {
+  const rows = []; let r = [], f = "", q = false;
+  txt = txt.replace(/^\uFEFF/, "");
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i], n = txt[i + 1];
+    if (q) {
+      if (c === '"' && n === '"') { f += '"'; i++; }
+      else if (c === '"') q = false;
+      else f += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === ",") { r.push(f.trim()); f = ""; }
+      else if ((c === "\r" && n === "\n") || c === "\n" || c === "\r") {
+        if (c === "\r" && n === "\n") i++;
+        r.push(f.trim()); rows.push(r); r = []; f = "";
+      } else f += c;
+    }
+  }
+  if (f || r.length) { r.push(f.trim()); rows.push(r); }
+  return rows;
+}
+
+function parseItinCSV(txt) {
+  const rows = parseCSV(txt);
+  let hIdx = -1, off = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const d = rows[i].findIndex(c => c.includes("天數"));
+    const m = rows[i].findIndex(c => c.includes("上午"));
+    if (d !== -1 && m !== -1) { hIdx = i; off = d; break; }
+  }
+  if (hIdx === -1) throw new Error("找不到「天數」標題列");
+  const dr = rows.slice(hIdx + 1).filter(r => r.some(Boolean));
+  const out = [];
+  for (let i = 0; i < dr.length; i++) {
+    const r = dr[i], dLbl = (r[off] || "").trim(), dtLbl = (r[off + 1] || "").trim();
+    if (/^Day\s*\d+/i.test(dLbl)) {
+      let nr = [];
+      const nxt = dr[i + 1];
+      if (nxt && ((nxt[off] || "").trim() === dLbl || !(nxt[off] || "").trim() || nxt[off] === "—" || nxt[off + 1] === "—")) {
+        nr = nxt; i++;
+      }
+      out.push({
+        day: dLbl, date: dtLbl,
+        slots: [
+          { period:"上午行程", main:r[off+2]||"—", note:nr[off+2]||"—" },
+          { period:"下午行程", main:r[off+3]||"—", note:nr[off+3]||"—" },
+          { period:"晚上行程", main:r[off+4]||"—", note:nr[off+4]||"—" }
+        ],
+        transit: r[off+5] || nr[off+5] || "—",
+        stay: r[off+6] || nr[off+6] || "—"
+      });
+    }
+  }
+  if (!out.length) throw new Error("無有效行程列");
+  return out;
+}
+
+function parseCardsCSV(txt) {
+  const rows = parseCSV(txt), out = [];
+  let sec = "stay", st = -1;
+  for (const r of rows) {
+    const j = r.join(" ");
+    if (j.includes("住宿資訊卡")) { sec = "stay"; continue; }
+    if (j.includes("關鍵交通") || j.includes("交通站點")) { sec = "transit"; continue; }
+    const ci = r.findIndex(c => c === "類別"), ni = r.findIndex(c => c === "名稱");
+    if (ci !== -1 && ni !== -1) { st = ci; continue; }
+    if (st !== -1 && r[st] && r[st+1] && r[st+1] !== "名稱") {
+      out.push({
+        type: (sec === "stay" || r[st].includes("住宿")) ? "stay" : "transit",
+        title: r[st+1], date: r[st+2]||"", address: r[st+3]||"", time: r[st+4]||"", code: r[st+5]||"", note: r[st+6]||""
+      });
+    }
+  }
+  if (!out.length) throw new Error("無資訊卡列");
+  return out;
+}
+
+async function syncSheets(fb = false) {
+  const u1 = (localStorage.getItem(K.U1) || "").trim() || DEF_U1;
+  const u2 = (localStorage.getItem(K.U2) || "").trim() || DEF_U2;
+  if (fb) toast("正在同步《東京行》試算表...");
+  try {
+    const r1 = await fetch(u1 + "&_t=" + Date.now(), { cache:"no-store" });
+    if (!r1.ok) throw new Error("HTTP " + r1.status);
+    const t1 = await r1.text();
+    if (t1.trim().startsWith("<")) throw new Error("需開啟試算表連結檢視權限");
+    itin = parseItinCSV(t1);
+    localStorage.setItem(K.D1, JSON.stringify(itin));
+
+    const r2 = await fetch(u2 + "&_t=" + Date.now(), { cache:"no-store" });
+    if (r2.ok) {
+      const t2 = await r2.text();
+      if (!t2.trim().startsWith("<")) {
+        cards = parseCardsCSV(t2);
+        localStorage.setItem(K.D2, JSON.stringify(cards));
+      }
+    }
+    const ts = new Date().toLocaleTimeString("zh-TW", { hour:"2-digit", minute:"2-digit" });
+    localStorage.setItem(K.TS, ts);
+    render();
+    if (fb) toast("✅ 已同步《東京行》最新資料（" + ts + "）");
+  } catch (e) {
+    render();
+    if (fb) toast("⚠️ 目前顯示內建／離線快取資料");
+  }
+}
+
+function parseNotes(raw) {
+  if (!raw || raw.trim() === "—" || raw.trim() === "-") return [];
+  return raw.split(/\n+/).map(l => l.trim()).filter(l => l && l !== "—").map(line => {
+    const m = line.match(/^【([^】]+)】\s*(.*)$/);
+    const tag = m ? m[1].trim() : "補充";
+    const rest = m ? m[2].trim() : line;
+    const idx = rest.search(/[：:]/);
+    const short = (idx > 0 && idx <= 18) ? rest.slice(0, idx).trim() : (rest.length > 12 ? rest.slice(0, 12) + "…" : rest);
+    const detail = (idx > 0 && idx <= 18) ? rest.slice(idx + 1).trim() : rest;
+    return { tag, short, detail };
+  }).filter(x => x.detail && x.detail !== "—");
+}
+
+function tagCls(t) {
+  if (t.includes("景點")) return "t-spot";
+  if (t.includes("飲食") || t.includes("餐")) return "t-food";
+  if (t.includes("注意")) return "t-warn";
+  return "t-plan";
+}
+
+function linkify(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+          .replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+}
+
+function render() {
+  document.getElementById("dayBar").innerHTML = itin.map((d, i) =>
+    `<button class="day-btn ${i===curDay?'active':''}" onclick="curDay=${i};render()"><b>${d.day}</b><span>${d.date}</span></button>`
+  ).join("");
+
+  const d = itin[curDay] || itin[0];
+  const valid = d.slots.filter(s => s.main && s.main !== "—");
+  const dc = valid.filter((_, i) => done[`${curDay}_${i}`]).length;
+  document.getElementById("sumBox").innerHTML = `
+    <div class="sum-head"><span>${d.day}・${d.date}</span><span class="pill">完成 ${dc}/${valid.length}</span></div>
+    <div class="sum-row"><small>🚆 主要交通方式</small>${d.transit || "—"}</div>
+    <div class="sum-row"><small>🏨 住宿據點 ＆ 行李狀態</small>${d.stay || "—"}</div>`;
+
+  document.getElementById("slotBox").innerHTML = d.slots.map((s, i) => {
+    const ns = parseNotes(s.note);
+    const isD = !!done[`${curDay}_${i}`];
+    return `<div class="card ${isD?'done':''}" onclick="openSlot(${i})">
+      <div class="card-top">
+        <span class="period">${s.period}</span>
+        ${ns.length ? `<span class="b-yes">📋 有補充 (${ns.length})</span>` : `<span class="b-no">純行程／無補充</span>`}
+      </div>
+      <div class="main-txt">${s.main}</div>
+      ${ns.length ? `<div class="chips">${ns.map(n => `<span class="chip ${tagCls(n.tag)}">${n.tag}・${n.short}</span>`).join("")}</div>` : ""}
+    </div>`;
+  }).join("");
+
+  document.getElementById("prevB").disabled = curDay === 0;
+  document.getElementById("nextB").disabled = curDay === itin.length - 1;
+
+  const mkCard = c => `<div class="icard">
+    <div class="icard-top"><span>${c.title}</span><span class="ibadge">${c.date}</span></div>
+    ${c.address ? `<div class="idetail"><b>📍 地址：</b>${c.address}</div>` : ""}
+    ${c.time ? `<div class="idetail"><b>⏰ 時間：</b>${c.time}</div>` : ""}
+    ${c.code ? `<div class="idetail"><b>🔖 代號：</b>${c.code}</div>` : ""}
+    ${c.note ? `<div class="idetail"><b>💡 提醒：</b>${c.note}</div>` : ""}
+    <div class="iacts">
+      ${c.address ? `<button class="abtn" onclick="copyTxt('${c.address.replace(/'/g,"\\'")}','地址')">📋 複製地址</button>` : ""}
+      ${c.code ? `<button class="abtn" onclick="copyTxt('${c.code.replace(/'/g,"\\'")}','代號')">🔑 複製代號</button>` : ""}
+      <a class="abtn pri" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.title)}" target="_blank" rel="noopener">🗺️ 地圖</a>
+    </div></div>`;
+  document.getElementById("stayBox").innerHTML = cards.filter(c => c.type === "stay").map(mkCard).join("");
+  document.getElementById("tranBox").innerHTML = cards.filter(c => c.type !== "stay").map(mkCard).join("");
+
+  let tv = 0, td = 0;
+  itin.forEach((day, di) => day.slots.forEach((sl, si) => { if (sl.main && sl.main !== "—") { tv++; if (done[`${di}_${si}`]) td++; } }));
+  document.getElementById("progTxt").textContent = `總進度 ${td}/${tv}`;
+  const ts = localStorage.getItem(K.TS);
+  document.getElementById("stTxt").textContent = ts ? `✅ 已同步《東京行》試算表（${ts}）` : "✅ 已內建《東京行》試算表自動連線";
+}
+
+function openSlot(i) {
+  curSlot = i;
+  const d = itin[curDay], s = d.slots[i], ns = parseNotes(s.note);
+  document.getElementById("mBadge").textContent = `${d.day}・${d.date}・${s.period}`;
+  document.getElementById("mTitle").textContent = s.main;
+  document.getElementById("mBody").innerHTML = ns.length
+    ? ns.map(n => `<div class="nblk"><div class="nblk-h"><span class="chip ${tagCls(n.tag)}">【${n.tag}】</span><span>${n.short}</span></div><div class="nbody">${linkify(n.detail)}</div></div>`).join("")
+    : `<div class="empty">此時段目前沒有額外補充說明，依主行程時間移動即可。</div>`;
+  const q = s.main.replace(/^\d{1,2}:\d{2}\s*/, "").split("\n")[0];
+  document.getElementById("mMap").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("東京 " + q)}`;
+  document.getElementById("mDone").textContent = done[`${curDay}_${i}`] ? "↩️ 取消完成標記" : "☑️ 標記為已完成";
+  openM("slotM");
+}
+
+function toggleDone() {
+  const key = `${curDay}_${curSlot}`;
+  done[key] ? delete done[key] : (done[key] = true);
+  localStorage.setItem(K.DN, JSON.stringify(done));
+  closeM("slotM"); render();
+}
+
+function stepDay(delta) { curDay = Math.max(0, Math.min(itin.length - 1, curDay + delta)); render(); }
+function setTab(t) {
+  document.getElementById("vItin").style.display = t === "itin" ? "block" : "none";
+  document.getElementById("vCard").style.display = t === "card" ? "block" : "none";
+  document.getElementById("tItin").classList.toggle("active", t === "itin");
+  document.getElementById("tCard").classList.toggle("active", t === "card");
+}
+function openSettings() {
+  document.getElementById("inU1").value = (localStorage.getItem(K.U1) || "").trim() || DEF_U1;
+  document.getElementById("inU2").value = (localStorage.getItem(K.U2) || "").trim() || DEF_U2;
+  openM("setM");
+}
+function saveUrls() {
+  localStorage.setItem(K.U1, document.getElementById("inU1").value.trim());
+  localStorage.setItem(K.U2, document.getElementById("inU2").value.trim());
+  closeM("setM"); syncSheets(true);
+}
+function resetUrls() {
+  localStorage.removeItem(K.U1); localStorage.removeItem(K.U2);
+  localStorage.removeItem(K.D1); localStorage.removeItem(K.D2);
+  itin = DEF_ITIN; cards = DEF_CARDS; closeM("setM"); render(); syncSheets(true);
+}
+function toggleFont() {
+  const lg = document.body.classList.toggle("lg");
+  localStorage.setItem(K.LG, lg ? "1" : "0");
+  document.getElementById("btnFont").textContent = lg ? "A- 放大中" : "A+ 標準";
+}
+function copyTxt(txt, lbl) { navigator.clipboard.writeText(txt).then(() => toast(`已複製${lbl}：${txt}`)); }
+function openM(id) { document.getElementById(id).classList.add("open"); }
+function closeM(id) { document.getElementById(id).classList.remove("open"); }
+function bgClose(e, id) { if (e.target.id === id) closeM(id); }
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 2600); }
+
+if (localStorage.getItem(K.LG) === "1") { document.body.classList.add("lg"); document.getElementById("btnFont").textContent = "A- 放大中"; }
+render();
+syncSheets(false);
+</script>
+</body>
+</html>
