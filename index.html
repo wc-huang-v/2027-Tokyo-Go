@@ -55,7 +55,7 @@
     .ibadge { background:var(--navy); color:#fff; font-size:calc(.75rem * var(--sc)); padding:2px 8px; border-radius:6px; white-space:pre-line; }
     .idetail { font-size:calc(.88rem * var(--sc)); margin:4px 0; white-space:pre-line; }
     .iacts { display:flex; gap:8px; flex-wrap:wrap; margin-top:9px; }
-    .abtn { background:var(--soft); color:var(--navy); border:1px solid var(--bd); border-radius:8px; padding:6px 10px; font-size:calc(.8rem * var(--sc)); font-weight:700; cursor:pointer; text-decoration:none; }
+    .abtn { background:var(--soft); color:var(--navy); border:1px solid var(--bd); border-radius:8px; padding:6px 10px; font-size:calc(.8rem * var(--sc)); font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
     .abtn.pri { background:var(--blue); color:#fff; border-color:var(--blue); }
     .modal { position:fixed; inset:0; background:rgba(15,23,42,.58); display:none; align-items:flex-end; justify-content:center; z-index:50; padding:12px; }
     .modal.open { display:flex; }
@@ -68,6 +68,10 @@
     .nblk-h { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:5px; font-weight:800; }
     .nbody { font-size:calc(.92rem * var(--sc)); white-space:pre-line; }
     .nbody a { color:var(--blue); font-weight:700; word-break:break-all; }
+    .map-quick-bar { margin-top:10px; padding-top:10px; border-top:1px dashed #CBD5E1; }
+    .map-quick-title { font-size:calc(.78rem * var(--sc)); font-weight:800; color:#475569; margin-bottom:6px; }
+    .map-pills { display:flex; flex-wrap:wrap; gap:6px; }
+    .map-pill-btn { background:#EEF4FA; color:#1B365D; border:1px solid #93C5FD; border-radius:8px; padding:5px 10px; font-size:calc(.8rem * var(--sc)); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px; }
     .empty { background:#F8FAFC; border:1.5px dashed var(--bd); border-radius:11px; padding:15px; text-align:center; color:var(--sub); }
     .mfoot { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:11px; border-top:1px solid #E2E8F0; }
     .fbtn { flex:1; min-width:130px; padding:10px; border-radius:9px; font-weight:700; text-align:center; text-decoration:none; border:1.5px solid var(--navy); cursor:pointer; }
@@ -129,8 +133,12 @@
       <button class="xbtn" onclick="closeM('slotM')">✕</button>
     </div>
     <div id="mBody"></div>
+    <div class="map-quick-bar" id="mMapBar" style="display:none;">
+      <div class="map-quick-title">📍 精準地標／備案一鍵開啟 Google Maps：</div>
+      <div class="map-pills" id="mMapPills"></div>
+    </div>
     <div class="mfoot">
-      <a class="fbtn" id="mMap" href="#" target="_blank" rel="noopener" style="background:#EEF4FA;color:#1B365D;">📍 Google Maps 搜尋</a>
+      <a class="fbtn" id="mMap" href="#" target="_blank" rel="noopener" style="background:#EEF4FA;color:#1B365D;">📍 搜尋主行程地點</a>
       <button class="fbtn" id="mDone" onclick="toggleDone()" style="background:#1B365D;color:#fff;">☑️ 標記為已完成</button>
     </div>
   </div>
@@ -157,15 +165,14 @@
 <div class="modal" id="guideM" onclick="bgClose(event,'guideM')">
   <div class="mbox">
     <div class="mhead">
-      <div><span class="period">試算表 ⇄ 網頁對照</span><h3>🗺️ 欄位對應位置說明</h3></div>
+      <div><span class="period">試算表 ⇄ 網頁對照</span><h3>🗺️ 欄位對應與地圖搜尋規則</h3></div>
       <button class="xbtn" onclick="closeM('guideM')">✕</button>
     </div>
     <div class="nblk">
       <div class="nblk-h"><span class="chip t-spot">行程工作表</span><span>自動偵測「天數」標題列</span></div>
       <div class="nbody">• <b>A 欄（天數）＆ B 欄（日期）</b>：頂部天數按鈕與今日重點標題。
 • <b>C / D / E 欄（上・下・晚上行程）</b>：主行程列顯示於卡片；下一列補充支援「【標籤】短標題：詳細說明」（填「—」表示無補充）。
-• <b>F 欄（主要交通方式）</b>：每日上方「主要交通」摘要。
-• <b>G 欄（住宿據點 ＆ 行李狀態）</b>：每日上方「住宿與行李」摘要。</div>
+• <b>📍 地圖搜尋防錯位</b>：自動濾除時間與句子贅字；若補充含景點／餐飲／備案或「【地圖：地標名】」，會額外產生獨立地圖按鈕。</div>
     </div>
     <div class="nblk">
       <div class="nblk-h"><span class="chip t-plan">交通、住宿資訊卡</span><span>自動對齊「類別 / 名稱」標題列</span></div>
@@ -206,17 +213,17 @@ const DEF_ITIN = [
   ], transit:"新宿（副都心線／山手線）➔ 明治神宮前／原宿 ➔ 千代田線直通小田急線至豪德寺站（或世田谷線至宮之坂站）➔ 轉乘前往中目黑 ➔ 副都心線直達返新宿", stay:"大久保站 Airbnb📦 晚間打包大行李箱" },
   { day:"Day 5", date:"1/31（日）", slots:[
     { period:"上午行程", main:"08:00 退房・寄放大行李\n09:00 前往河口湖", note:"【注意】輕裝出發寄大行李：僅帶輕裝過夜包前往，大行李寄放新宿或東京／上野站" },
-    { period:"下午行程", main:"河口湖遊覽（大石公園・天上山公園纜車）", note:"【景點】河口湖紅線巴士：搭周遊巴士（紅線），可視時間替換「新倉山淺間公園」" },
+    { period:"下午行程", main:"河口湖遊覽（大石公園・天上山公園纜車）", note:"【景點】河口湖紅線巴士與忍野八海備案：搭周遊巴士（紅線）逛大石公園・纜車；若有餘裕或想看富士山倒影湧泉，可改搭富士急行路線巴士（河口湖站出發約 20–25 分）順遊「忍野八海」或「新倉山淺間公園」，留意 17:00 飯店入住時間" },
     { period:"晚上行程", main:"17:00 入住溫泉飯店\n20:00 河口湖冬花火（必去）", note:"—" }
   ], transit:"新宿（Busta 新宿 4F）➔ 高速巴士（約 1 小時 45 分）➔ 河口湖站", stay:"河口湖溫泉飯店🎒 輕裝過夜包（大行李寄放新宿或東京／上野站）" },
   { day:"Day 6", date:"2/1（一）", slots:[
-    { period:"上午行程", main:"08:30 河口湖出發經御殿場\n11:00 大湧谷（必去）", note:"—" },
+    { period:"上午行程", main:"08:30 河口湖出發經御殿場\n11:00 大湧谷（必去）", note:"【景點】忍野八海順遊備案（往御殿場沿線）：忍野八海位於河口湖往御殿場巴士路線上（車程約 20 分），若 Day 5 未去且 08:30 準時出發，可先停留 40–50 分再接續往御殿場／大湧谷（留意大湧谷纜車末班與下山時間）" },
     { period:"下午行程", main:"13:30 登山纜車＋電車下山\n15:30 返回東京", note:"【飲食】大湧谷名產黑玉子：必吃溫泉黑玉子（傳說吃一顆延壽七年）\n【注意】小田原轉新幹線：下山經小田原站轉乘 JR 新幹線返回東京" },
     { period:"晚上行程", main:"17:00 領大行李・入住第二處民宿", note:"【注意】領大行李再入住：先領回寄放的大行李再赴上野／日暮里／淺草民宿" }
   ], transit:"富士急巴士 ➔ 小田急箱根高速巴士 ➔ 箱根空中纜車／登山電車 ➔ JR 新幹線回東京", stay:"第二處 Airbnb（上野／日暮里／淺草）📦 領回大行李箱入住" },
   { day:"Day 7", date:"2/2（二）", slots:[
     { period:"上午行程", main:"10:00 龜有銅像散步", note:"【景點】兩津銅像與 Ario 備案：北口祭典兩津、龜有公園長椅兩津 ➔ 南口歡迎像、香取神社；備案逛 Ario 龜有（3F 免費派出所實景）\n【飲食】Ario 龜有午餐備案：若天候或腳力考量可於 1F 美食街午餐" },
-    { period:"下午行程", main:"淺草寺・雷門 ➔ 隅田公園", note:"【景點】淺草展望台與鷲神社：先上淺草文化觀光中心 8F 免費展望台 ➔ 五重塔；若腳力足可往北步行 10 分順遊鷲神社（17:00 關門）\n【飲食】仲見世通小吃時間：小吃多於 17:00 打烊，留意採買時間" },
+    { period:"下午行程", main:"淺草寺・雷門 ➔ 隅田公園", note:"【景點】淺草展望台與鷲神社：先上淺草文化觀光中心 8F 免費展望台 ➔ 五重塔；若腳力足可往北步行 10 分順遊鷲神社（17:00 關門）\n【飲食】仲見世通小吃與仙貝伴手禮：小吃多於 17:00 打烊；仙貝可參考和泉屋本店／仲見世店（貓咪仙貝・週二有開・只收現金）、炸米果 杵屋或現烤 Ichiban-ya（多數 18:00–18:30 打烊）" },
     { period:"晚上行程", main:"18:30 東京晴空塔（敘敘苑晚餐）", note:"【景點】跨河步道往晴空塔：17:00 後從隅田公園走 Sumida River Walk（約 15–20 分）或搭東武線 1 站直達" }
   ], transit:"上野／淺草 ➔ 龜有（JR 常磐線各站停車／千代田線）➔ 北千住轉東武晴空塔線至淺草（約 25 分）➔ 步行 Sumida River Walk（或東武線 1 站）至晴空塔", stay:"第二處 Airbnb（上野／日暮里／淺草）📦 晚間打包所有戰利品" },
   { day:"Day 8", date:"2/3（三）", slots:[
@@ -347,6 +354,62 @@ async function syncSheets(fb = false) {
   }
 }
 
+// 清洗地標關鍵字，移除時間、動作贅字與括號備註，避免 Google Maps 搜不到
+function cleanPlaceQuery(raw) {
+  let s = (raw || "").trim();
+  if (!s || s === "—") return "";
+  s = s.replace(/^\d{1,2}:\d{2}(\s*[~～-]\s*\d{1,2}:\d{2})?\s*/g, "");
+  s = s.replace(/（[^）]*）/g, " ").replace(/\([^)]*\)/g, " ");
+  s = s.replace(/(順遊備案|備案|必去|已預訂|建議|可順道|留意|先上|走|搭|逛|看|吃|買|前往|返回|出發|抵達|入住|退房)/g, " ");
+  s = s.replace(/[➔→＋+／/、・|｜]/g, " ");
+  s = s.replace(/\s+/g, " ").trim();
+  if (s.length > 26) s = s.slice(0, 26).trim();
+  return s;
+}
+
+// 從補充說明中擷取明確地標或「【地圖：地標】」指定名稱
+function extractMapTargets(rawNote) {
+  const targets = [];
+  const seen = new Set();
+  const addTarget = (label, queryOverride) => {
+    const q = cleanPlaceQuery(queryOverride || label);
+    if (!q || q.length < 2) return;
+    const key = q.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    targets.push({ label: q, query: `東京 ${q}` });
+  };
+
+  if (!rawNote || rawNote.trim() === "—") return targets;
+
+  // 1. 優先偵測顯式【地圖：xxx】
+  const explicitMatches = [...rawNote.matchAll(/【地圖[：:]\s*([^】]+)】/g)];
+  for (const m of explicitMatches) addTarget(m[1]);
+
+  // 2. 針對【景點】【飲食】【備案】提取短標題或引號內景點/店家名
+  const lines = rawNote.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  for (const line of lines) {
+    const tm = line.match(/^【([^】]+)】\s*(.*)$/);
+    const tag = tm ? tm[1].trim() : "";
+    const rest = tm ? tm[2].trim() : line;
+    if (tag.includes("注意") || tag.includes("交通") || tag.includes("地圖")) continue;
+
+    // 抓「」或『』內的專有名稱，例如「忍野八海」「新倉山淺間公園」
+    const quoteMatches = [...rest.matchAll(/[「『]([^」』]+)[」』]/g)];
+    for (const qm of quoteMatches) addTarget(qm[1]);
+
+    // 抓冒號前的短標題（若非泛稱）
+    const cIdx = rest.search(/[：:]/);
+    if (cIdx > 0 && cIdx <= 18) {
+      const head = rest.slice(0, cIdx).trim();
+      if (!/(提醒|時間|交通|注意|打包|寄放|備案|午餐|晚餐)/.test(head)) {
+        addTarget(head);
+      }
+    }
+  }
+  return targets.slice(0, 5);
+}
+
 function parseNotes(raw) {
   if (!raw || raw.trim() === "—" || raw.trim() === "-") return [];
   return raw.split(/\n+/).map(l => l.trim()).filter(l => l && l !== "—").map(line => {
@@ -357,7 +420,7 @@ function parseNotes(raw) {
     const short = (idx > 0 && idx <= 18) ? rest.slice(0, idx).trim() : (rest.length > 12 ? rest.slice(0, 12) + "…" : rest);
     const detail = (idx > 0 && idx <= 18) ? rest.slice(idx + 1).trim() : rest;
     return { tag, short, detail };
-  }).filter(x => x.detail && x.detail !== "—");
+  }).filter(x => x.detail && x.detail !== "—" && !x.tag.includes("地圖"));
 }
 
 function tagCls(t) {
@@ -410,7 +473,7 @@ function render() {
     <div class="iacts">
       ${c.address ? `<button class="abtn" onclick="copyTxt('${c.address.replace(/'/g,"\\'")}','地址')">📋 複製地址</button>` : ""}
       ${c.code ? `<button class="abtn" onclick="copyTxt('${c.code.replace(/'/g,"\\'")}','代號')">🔑 複製代號</button>` : ""}
-      <a class="abtn pri" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.title)}" target="_blank" rel="noopener">🗺️ 地圖</a>
+      <a class="abtn pri" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanPlaceQuery(c.title))}" target="_blank" rel="noopener">🗺️ 地圖</a>
     </div></div>`;
   document.getElementById("stayBox").innerHTML = cards.filter(c => c.type === "stay").map(mkCard).join("");
   document.getElementById("tranBox").innerHTML = cards.filter(c => c.type !== "stay").map(mkCard).join("");
@@ -430,8 +493,25 @@ function openSlot(i) {
   document.getElementById("mBody").innerHTML = ns.length
     ? ns.map(n => `<div class="nblk"><div class="nblk-h"><span class="chip ${tagCls(n.tag)}">【${n.tag}】</span><span>${n.short}</span></div><div class="nbody">${linkify(n.detail)}</div></div>`).join("")
     : `<div class="empty">此時段目前沒有額外補充說明，依主行程時間移動即可。</div>`;
-  const q = s.main.replace(/^\d{1,2}:\d{2}\s*/, "").split("\n")[0];
-  document.getElementById("mMap").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("東京 " + q)}`;
+
+  // 補充說明的精準地標按鈕
+  const targets = extractMapTargets(s.note);
+  const mapBar = document.getElementById("mMapBar");
+  const mapPills = document.getElementById("mMapPills");
+  if (targets.length > 0) {
+    mapBar.style.display = "block";
+    mapPills.innerHTML = targets.map(t =>
+      `<a class="map-pill-btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.query)}" target="_blank" rel="noopener">📍 ${t.label}</a>`
+    ).join("");
+  } else {
+    mapBar.style.display = "none";
+    mapPills.innerHTML = "";
+  }
+
+  // 主行程清洗後搜尋關鍵字
+  const firstLine = (s.main || "").split("\n")[0];
+  const mainQ = cleanPlaceQuery(firstLine) || "東京";
+  document.getElementById("mMap").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("東京 " + mainQ)}`;
   document.getElementById("mDone").textContent = done[`${curDay}_${i}`] ? "↩️ 取消完成標記" : "☑️ 標記為已完成";
   openM("slotM");
 }
