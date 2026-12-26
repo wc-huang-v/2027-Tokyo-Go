@@ -306,31 +306,26 @@ function parseItinCSV(txt) {
 
 function parseCardsCSV(txt) {
   const rows = parseCSV(txt), out = [];
-  let sec = "stay", st = -1;
+  let sec = "stay";
   for (const r of rows) {
     const cells = r.map(c => (c || "").trim());
-    const j = cells.join(" ");
-    if (!j) continue;
-    if (j.includes("一、住宿資訊卡") || j.includes("住宿資訊卡")) { sec = "stay"; continue; }
-    if (j.includes("二、關鍵交通") || j.includes("關鍵交通") || j.includes("交通站點")) { sec = "transit"; continue; }
+    const cat = cells[1] || "";
+    const title = cells[2] || "";
+    if (!cat && !title) continue;
+    if (cat.startsWith("一、") || cat.includes("住宿資訊卡")) { sec = "stay"; continue; }
+    if (cat.startsWith("二、") || cat.includes("關鍵交通") || cat.includes("交通站點")) { sec = "transit"; continue; }
+    if (cat === "類別" || title === "名稱" || cat.startsWith("東京行") || cat.startsWith("旅遊期間") || cat.startsWith("💡")) continue;
 
-    const ci = cells.findIndex(c => c === "類別");
-    const ni = cells.findIndex(c => c === "名稱");
-    if (ci !== -1 && ni !== -1) { st = ci; continue; }
-
-    if (st !== -1 && cells[st + 1] && cells[st + 1] !== "名稱") {
-      const cat = cells[st] || "";
-      const isStay = sec === "stay" && !/(機場|巴士|車站|轉乘|交通|晚餐|景點)/.test(cat);
-      out.push({
-        type: isStay ? "stay" : "transit",
-        title: cells[st + 1],
-        date: cells[st + 2] || "",
-        address: cells[st + 3] || "",
-        time: cells[st + 4] || "",
-        code: cells[st + 5] || "",
-        note: cells[st + 6] || ""
-      });
-    }
+    const type = cat.startsWith("住宿") ? "stay" : (sec === "transit" ? "transit" : "stay");
+    out.push({
+      type,
+      title,
+      date: cells[3] || "",
+      address: cells[4] || "",
+      time: cells[5] || "",
+      code: cells[6] || "",
+      note: cells[7] || ""
+    });
   }
   if (!out.length) throw new Error("無資訊卡列");
   return out;
