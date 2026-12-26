@@ -341,30 +341,31 @@ async function syncSheets(fb = false) {
   if (fb) toast("正在同步《東京行》試算表...");
   try {
     const r1 = await fetch(u1 + "&_t=" + Date.now(), { cache:"no-store" });
-    if (!r1.ok) throw new Error("HTTP " + r1.status);
+    if (!r1.ok) throw new Error("行程 HTTP " + r1.status);
     const t1 = await r1.text();
-    if (t1.trim().startsWith("<")) throw new Error("需開啟試算表連結檢視權限");
+    if (t1.trim().startsWith("<")) throw new Error("行程需開啟檢視權限");
     itin = parseItinCSV(t1);
     localStorage.setItem(K.D1, JSON.stringify(itin));
 
     const r2 = await fetch(u2 + "&_t=" + Date.now(), { cache:"no-store" });
-    if (r2.ok) {
-      const t2 = await r2.text();
-      if (!t2.trim().startsWith("<")) {
-        cards = parseCardsCSV(t2);
-        localStorage.setItem(K.D2, JSON.stringify(cards));
-      }
-    }
+    if (!r2.ok) throw new Error("資訊卡 HTTP " + r2.status);
+    const t2 = await r2.text();
+    if (t2.trim().startsWith("<")) throw new Error("資訊卡需開啟檢視權限");
+    const parsedCards = parseCardsCSV(t2);
+    const stayCnt = parsedCards.filter(c => c.type === "stay").length;
+    const tranCnt = parsedCards.filter(c => c.type !== "stay").length;
+    cards = parsedCards;
+    localStorage.setItem(K.D2, JSON.stringify(cards));
+
     const ts = new Date().toLocaleTimeString("zh-TW", { hour:"2-digit", minute:"2-digit" });
     localStorage.setItem(K.TS, ts);
     render();
-    if (fb) toast("✅ 已同步《東京行》最新資料（" + ts + "）");
+    if (fb) toast(`✅ 已同步（住宿 ${stayCnt}／交通 ${tranCnt}，${ts}）`);
   } catch (e) {
     render();
     if (fb) toast("⚠️ 同步失敗：" + e.message);
   }
 }
-
 // 清洗地標關鍵字，移除時間、動作贅字與括號備註，避免 Google Maps 搜不到
 function cleanPlaceQuery(raw) {
   let s = (raw || "").trim();
