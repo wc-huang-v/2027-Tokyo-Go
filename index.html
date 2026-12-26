@@ -309,13 +309,15 @@ function parseCardsCSV(txt) {
   let sec = "stay", st = -1;
   for (const r of rows) {
     const j = r.join(" ");
-    if (j.includes("住宿資訊卡")) { sec = "stay"; continue; }
-    if (j.includes("關鍵交通") || j.includes("交通站點")) { sec = "transit"; continue; }
+    if (j.includes("住宿資訊卡") || j.includes("住宿據點")) { sec = "stay"; continue; }
+    if (j.includes("關鍵交通") || j.includes("交通站點") || j.includes("轉乘資訊")) { sec = "transit"; continue; }
     const ci = r.findIndex(c => c === "類別"), ni = r.findIndex(c => c === "名稱");
     if (ci !== -1 && ni !== -1) { st = ci; continue; }
     if (st !== -1 && r[st] && r[st+1] && r[st+1] !== "名稱") {
+      const cat = r[st].trim();
+      const isStay = cat.includes("住宿") || (!cat.includes("交通") && !cat.includes("站點") && !cat.includes("機場") && !cat.includes("巴士") && sec === "stay");
       out.push({
-        type: (sec === "stay" || r[st].includes("住宿")) ? "stay" : "transit",
+        type: isStay ? "stay" : "transit",
         title: r[st+1], date: r[st+2]||"", address: r[st+3]||"", time: r[st+4]||"", code: r[st+5]||"", note: r[st+6]||""
       });
     }
