@@ -310,14 +310,17 @@ function parseCardsCSV(txt) {
   for (const r of rows) {
     const cells = r.map(c => (c || "").trim());
     const j = cells.join(" ");
-    if (j.includes("住宿資訊卡") || j.includes("住宿據點")) { sec = "stay"; continue; }
-    if (j.includes("關鍵交通") || j.includes("交通站點") || j.includes("轉乘資訊")) { sec = "transit"; continue; }
-    const ci = cells.findIndex(c => c.includes("類別"));
-    const ni = cells.findIndex(c => c.includes("名稱"));
+    if (!j) continue;
+    if (j.includes("一、住宿資訊卡") || j.includes("住宿資訊卡")) { sec = "stay"; continue; }
+    if (j.includes("二、關鍵交通") || j.includes("關鍵交通") || j.includes("交通站點")) { sec = "transit"; continue; }
+
+    const ci = cells.findIndex(c => c === "類別");
+    const ni = cells.findIndex(c => c === "名稱");
     if (ci !== -1 && ni !== -1) { st = ci; continue; }
+
     if (st !== -1 && cells[st + 1] && cells[st + 1] !== "名稱") {
       const cat = cells[st] || "";
-      const isStay = cat.includes("住宿") || (!cat.includes("交通") && !cat.includes("站點") && !cat.includes("機場") && !cat.includes("巴士") && sec === "stay");
+      const isStay = sec === "stay" && !/(機場|巴士|車站|轉乘|交通|晚餐|景點)/.test(cat);
       out.push({
         type: isStay ? "stay" : "transit",
         title: cells[st + 1],
@@ -332,7 +335,6 @@ function parseCardsCSV(txt) {
   if (!out.length) throw new Error("無資訊卡列");
   return out;
 }
-
 async function syncSheets(fb = false) {
   const u1 = (localStorage.getItem(K.U1) || "").trim() || DEF_U1;
   const u2 = (localStorage.getItem(K.U2) || "").trim() || DEF_U2;
@@ -359,7 +361,7 @@ async function syncSheets(fb = false) {
     if (fb) toast("✅ 已同步《東京行》最新資料（" + ts + "）");
   } catch (e) {
     render();
-    if (fb) toast("⚠️ 目前顯示內建／離線快取資料");
+    if (fb) toast("⚠️ 同步失敗：" + e.message);
   }
 }
 
